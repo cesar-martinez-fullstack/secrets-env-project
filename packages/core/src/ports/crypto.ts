@@ -10,6 +10,9 @@
  */
 
 /** Prefijo del AAD de valores de secretos (se completa con el contexto de la fila). */
+/** Un blob de este tamaño es solo IV y etiqueta GCM: el texto cifrado está vacío. */
+export const EMPTY_SECRET_BLOB_BYTES = 28;
+
 export const AAD_SECRET_VALUE = 'secretvault:aad:secret-value:v2';
 /** Prefijo del AAD de notas de secretos (se completa con el contexto de la fila). */
 export const AAD_SECRET_NOTE = 'secretvault:aad:secret-note:v2';

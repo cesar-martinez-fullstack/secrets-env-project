@@ -383,48 +383,58 @@ async function copySecret(secret: SecretDto): Promise<void> {
 
         <!-- Valor enmascarado / revelado -->
         <div class="flex items-center gap-1" :class="layout.valueBox">
-          <Transition name="reveal" mode="out-in">
-            <code
-              v-if="isRevealed(secret.id)"
-              :key="'v' + secret.id"
-              data-sensitive
-              :class="layout.value"
-              class="truncate rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-mono text-xs text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300"
-            >
-              {{ revealed.get(secret.id)?.value }}
-            </code>
-            <code
-              v-else
-              :key="'m' + secret.id"
-              :class="layout.value"
-              class="truncate select-none rounded-lg px-2.5 py-1 font-mono text-xs tracking-widest text-zinc-400 dark:text-zinc-500"
-            >
-              {{ secret.maskedValue }}
-            </code>
-          </Transition>
-
-          <button
-            type="button"
-            class="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700 dark:hover:bg-zinc-700/60 dark:hover:text-zinc-200"
-            :title="isRevealed(secret.id) ? t('table.hide') : t('table.reveal')"
-            @click="toggleReveal(secret)"
+          <span
+            v-if="!secret.hasValue"
+            class="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-400"
+            :title="t('table.noValueTitle')"
+            data-testid="no-value"
           >
-            <AppIcon :name="isRevealed(secret.id) ? 'eye-off' : 'eye'" :size="15" />
-          </button>
+            {{ t('table.noValue') }}
+          </span>
+          <template v-else>
+            <Transition name="reveal" mode="out-in">
+              <code
+                v-if="isRevealed(secret.id)"
+                :key="'v' + secret.id"
+                data-sensitive
+                :class="layout.value"
+                class="truncate rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-mono text-xs text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300"
+              >
+                {{ revealed.get(secret.id)?.value }}
+              </code>
+              <code
+                v-else
+                :key="'m' + secret.id"
+                :class="layout.value"
+                class="truncate select-none rounded-lg px-2.5 py-1 font-mono text-xs tracking-widest text-zinc-400 dark:text-zinc-500"
+              >
+                {{ secret.maskedValue }}
+              </code>
+            </Transition>
 
-          <button
-            type="button"
-            class="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-zinc-700/60 dark:hover:text-zinc-200"
-            :title="t('table.copy')"
-            :disabled="copyBusy.has(secret.id)"
-            @click="copySecret(secret)"
-          >
-            <AppIcon
-              :name="copyBusy.has(secret.id) ? 'loader' : 'copy'"
-              :size="15"
-              :class="{ 'animate-spin': copyBusy.has(secret.id) }"
-            />
-          </button>
+            <button
+              type="button"
+              class="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700 dark:hover:bg-zinc-700/60 dark:hover:text-zinc-200"
+              :title="isRevealed(secret.id) ? t('table.hide') : t('table.reveal')"
+              @click="toggleReveal(secret)"
+            >
+              <AppIcon :name="isRevealed(secret.id) ? 'eye-off' : 'eye'" :size="15" />
+            </button>
+
+            <button
+              type="button"
+              class="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-zinc-700/60 dark:hover:text-zinc-200"
+              :title="t('table.copy')"
+              :disabled="copyBusy.has(secret.id)"
+              @click="copySecret(secret)"
+            >
+              <AppIcon
+                :name="copyBusy.has(secret.id) ? 'loader' : 'copy'"
+                :size="15"
+                :class="{ 'animate-spin': copyBusy.has(secret.id) }"
+              />
+            </button>
+          </template>
         </div>
 
         <!-- Acciones -->

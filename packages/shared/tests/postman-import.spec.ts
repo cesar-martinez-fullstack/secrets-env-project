@@ -76,12 +76,11 @@ describe('parseImportFile with Postman files', () => {
     expect(result.postman).toEqual({
       kind: 'environment',
       name: 'col_dev',
-      skippedEmpty: 0,
       skippedDisabled: 0,
     });
   });
 
-  it('should skip empty and disabled variables and count each reason apart', () => {
+  it('should keep empty variables and skip only the disabled ones', () => {
     const result = parseImportFile(
       'x.json',
       environment([
@@ -93,8 +92,13 @@ describe('parseImportFile with Postman files', () => {
       ]),
     );
 
-    expect(result.entries.map((entry) => entry.name)).toEqual(['BUENA']);
-    expect(result.postman).toMatchObject({ skippedEmpty: 3, skippedDisabled: 1 });
+    expect(result.entries.map((entry) => [entry.name, entry.value])).toEqual([
+      ['VACIA', ''],
+      ['SIN_VALOR', ''],
+      ['NULA', ''],
+      ['BUENA', 'v'],
+    ]);
+    expect(result.postman).toMatchObject({ skippedDisabled: 1 });
     expect(result.invalid).toBe(0);
   });
 

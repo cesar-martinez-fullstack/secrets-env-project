@@ -11,6 +11,12 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Changed
+
+- Variables that arrive without a value are no longer dropped. The import preview says how many there are and
+  lets you choose to import their names too (off by default); they show as "No value" until you fill them in.
+  An empty value never replaces one you already have, neither when importing nor from a shared file.
+
 ## [0.4.0] - 2026-11-28
 
 Version 0.3.0 was never published (it has no tag or release), so this one includes everything since 0.2.0.

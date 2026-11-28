@@ -115,8 +115,8 @@ Validated locally by commitlint (Husky `commit-msg`) and again in CI.
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com): sections
 `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`. Entries describe the effect
-for users in plain language, not internal class names. It is written when cutting a release,
-from the Conventional Commits since the previous tag.
+for users in plain language, not internal class names. Each pull request with a change users can notice adds it
+under `[Unreleased]`; cutting a release moves those entries into the new version.
 
 ## Recommended GitHub settings
 

@@ -22,7 +22,8 @@ import type {
   SecretListFilter,
   SecretRepository,
 } from '../ports/repositories';
-import { secretNoteAad, secretValueAad } from '../ports/crypto';
+import { keepsExisting } from '../domain/import-policy';
+import { EMPTY_SECRET_BLOB_BYTES, secretNoteAad, secretValueAad } from '../ports/crypto';
 import type { VaultCryptoService } from '../ports/crypto';
 import type { UnitOfWork } from '../ports/transaction';
 import type {
@@ -82,6 +83,7 @@ export class SecretService {
       projectName: secret.projectName,
       name: secret.name,
       maskedValue: MASKED_VALUE,
+      hasValue: secret.valueEnc.length > EMPTY_SECRET_BLOB_BYTES,
       hasNote: secret.noteEnc !== null,
       importedAt: secret.importedAt ?? null,
       position: secret.position,
@@ -380,7 +382,7 @@ export class SecretService {
     result: ImportResult,
   ): Promise<void> {
     const existing = await this.deps.secrets.findByName(environmentId, entry.name);
-    if (existing && !overwrite) {
+    if (existing && keepsExisting(overwrite, entry.value)) {
       result.skipped++;
       return;
     }

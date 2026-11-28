@@ -73,6 +73,5 @@ Hooks validate this locally (commitlint). Please do not bypass them with `--no-v
 
 ## Releases
 
-Maintainers cut releases from `release/*` branches and tag `vX.Y.Z` on `main`. You don't need to
-edit the changelog in your PR — it is assembled from commit messages, which is one more reason
-to write good ones.
+Maintainers cut releases from `release/*` branches and tag `vX.Y.Z` on `main`. If your change is
+visible to users, add it to the `[Unreleased]` section of `CHANGELOG.md` in the same pull request.

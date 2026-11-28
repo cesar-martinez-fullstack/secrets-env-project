@@ -506,7 +506,7 @@ describe('SecretService', () => {
         entries: [
           { name: 'OK', value: 'v', note: null },
           { name: '1MALO', value: 'v', note: null },
-          { name: 'VACIO', value: '', note: null },
+          { name: 'ENORME', value: 'x'.repeat(100_001), note: null },
         ],
         overwrite: false,
         invalidLines: 2,

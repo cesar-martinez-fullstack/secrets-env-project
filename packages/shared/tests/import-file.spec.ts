@@ -43,11 +43,14 @@ describe('parseImportFile (csv)', () => {
     ]);
   });
 
-  it('should count invalid names and empty values and duplicates', () => {
+  it('should keep empty values and count invalid names and duplicates', () => {
     const result = parseImportFile('x.csv', 'name,value\nOK,1\n1MAL,2\nVACIO,\nOK,3');
 
-    expect(result.entries).toEqual([{ name: 'OK', value: '3', note: null }]);
-    expect(result.invalid).toBe(2);
+    expect(result.entries).toEqual([
+      { name: 'OK', value: '3', note: null },
+      { name: 'VACIO', value: '', note: null },
+    ]);
+    expect(result.invalid).toBe(1);
     expect(result.duplicates).toBe(1);
   });
 

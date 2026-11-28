@@ -1,6 +1,12 @@
 import type { io as base } from '../es/io';
 
 export const io: Record<keyof typeof base, string> = {
+  'import.emptyCount': '{count} without a value',
+  'import.includeEmpty': 'Also import the {count} variables without a value',
+  'import.emptyHint':
+    'They will be marked «No value» so you can fill them in. A variable without a value never replaces one you already have.',
+  'import.emptyHintPostman':
+    'Postman exports the initial value: if yours was only a current value, it arrives empty. They will be marked «No value» and never replace a variable you already have.',
   'import.title': 'Import variables',
   'import.leadStart': 'Choose a file or paste its contents in',
   'import.leadMiddle': ', CSV or JSON format to import it into the environment',
@@ -8,7 +14,6 @@ export const io: Record<keyof typeof base, string> = {
   'import.postman.environment': 'Postman · Environment',
   'import.postman.globals': 'Postman · Globals',
   'import.postman.collection': 'Postman · Collection',
-  'import.skippedEmpty': '{count} without a value (skipped)',
   'import.skippedDisabled': '{count} disabled (skipped)',
   'import.nothingToImport': 'No variable in this file has a value to import.',
   'import.destination': 'Where to import',
