@@ -18,7 +18,8 @@ u oscuro, claro por defecto; un `system` guardado antes se lee como claro.
 ## Alternativas descartadas
 
 - Aceptar cualquier valor CSS: `GET /api/settings` es público y permitiría inyectar estilos.
-- Rechazar colores poco legibles: obliga a probar a ciegas; ajustarlos y avisar es más claro.
+- Rechazar colores poco legibles: obliga a probar a ciegas; es mejor ajustarlos y que la vista previa lo muestre.
+- Explicar el ajuste con un texto bajo el selector: desplazaba el formulario al elegir el color.
 
 ## Consecuencias
 

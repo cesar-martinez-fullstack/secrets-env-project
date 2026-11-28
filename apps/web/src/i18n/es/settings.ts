@@ -49,8 +49,6 @@ export const settings = {
   'settings.theme.light': 'Claro',
   'settings.theme.dark': 'Oscuro',
   'settings.accentCustom': 'Elegir otro color',
-  'settings.accentChosen': 'Color propio: {color}.',
-  'settings.accentAdjusted': 'Se oscurece un poco para que el texto de los botones se lea.',
   'settings.accent.indigo': 'Índigo',
   'settings.accent.blue': 'Azul',
   'settings.accent.teal': 'Turquesa',

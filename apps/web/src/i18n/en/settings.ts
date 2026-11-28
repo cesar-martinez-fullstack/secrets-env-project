@@ -51,8 +51,6 @@ export const settings: Record<keyof typeof base, string> = {
   'settings.theme.light': 'Light',
   'settings.theme.dark': 'Dark',
   'settings.accentCustom': 'Pick another color',
-  'settings.accentChosen': 'Custom color: {color}.',
-  'settings.accentAdjusted': 'It is darkened a little so button text stays readable.',
   'settings.accent.indigo': 'Indigo',
   'settings.accent.blue': 'Blue',
   'settings.accent.teal': 'Teal',
