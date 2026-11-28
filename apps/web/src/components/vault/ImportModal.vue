@@ -184,10 +184,11 @@ async function submit(): Promise<void> {
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <button
         type="button"
-        class="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         data-testid="import-choose-file"
         @click="fileInput?.click()"
       >
+        <AppIcon name="folder-open" :size="16" />
         {{ t('import.chooseFile') }}
       </button>
       <span

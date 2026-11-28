@@ -75,6 +75,9 @@ export const io: Record<keyof typeof base, string> = {
   'shareExport.failed': 'Could not share',
 
   'shareImport.title': 'Import a shared file',
+  'shareImport.chooseFile': 'Choose file',
+  'shareImport.noFile': 'No file chosen',
+  'shareImport.passphrasePlaceholder': 'Type the passphrase you were given',
   'shareImport.file': 'File (.svshare)',
   'shareImport.passphrase': 'Passphrase',
   'shareImport.open': 'Open file',

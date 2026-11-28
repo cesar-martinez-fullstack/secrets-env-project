@@ -73,6 +73,9 @@ export const io = {
   'shareExport.failed': 'No se pudo compartir',
 
   'shareImport.title': 'Importar archivo compartido',
+  'shareImport.chooseFile': 'Elegir archivo',
+  'shareImport.noFile': 'Ningún archivo elegido',
+  'shareImport.passphrasePlaceholder': 'Escribe la frase que te compartieron',
   'shareImport.file': 'Archivo (.svshare)',
   'shareImport.passphrase': 'Frase de paso',
   'shareImport.open': 'Abrir archivo',

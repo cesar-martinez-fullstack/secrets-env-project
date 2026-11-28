@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '@/components/AppIcon.vue';
+import LocaleFlag from '@/components/ui/LocaleFlag.vue';
 import AccentPicker from '@/components/ui/AccentPicker.vue';
 import { computed, ref } from 'vue';
 import { APP_NAME_MAX_LENGTH, THEME_MODES, isValidAppName } from '@secretvault/shared';
@@ -53,21 +55,29 @@ const textField =
       <div class="mt-6 space-y-5">
         <fieldset class="space-y-1.5">
           <legend :class="fieldLabel">{{ t('wizard.language') }}</legend>
-          <div class="flex gap-2">
+          <div class="grid grid-cols-2 gap-3">
             <button
               v-for="locale in ['es', 'en'] as const"
               :key="locale"
               type="button"
-              :class="[
-                secondaryButton,
-                localeStore.locale === locale &&
-                  'border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300',
-              ]"
+              class="flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all hover:-translate-y-0.5 hover:shadow-md"
+              :class="
+                localeStore.locale === locale
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/50 dark:text-indigo-300'
+                  : 'border-zinc-200 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300'
+              "
               :aria-pressed="localeStore.locale === locale"
               :data-testid="`wizard-locale-${locale}`"
               @click="localeStore.setLocale(locale)"
             >
+              <LocaleFlag :locale="locale" />
               {{ t(`wizard.lang.${locale}`) }}
+              <AppIcon
+                v-if="localeStore.locale === locale"
+                name="check"
+                :size="16"
+                class="ml-auto"
+              />
             </button>
           </div>
         </fieldset>
@@ -97,7 +107,13 @@ const textField =
           <div class="space-y-1.5">
             <span :class="fieldLabel">{{ t('settings.logo') }}</span>
             <div class="flex flex-wrap gap-2">
-              <button type="button" :class="secondaryButton" @click="input?.click()">
+              <button
+                type="button"
+                class="inline-flex items-center gap-2"
+                :class="secondaryButton"
+                @click="input?.click()"
+              >
+                <AppIcon name="image" :size="16" />
                 {{ t('wizard.logoChoose') }}
               </button>
               <button

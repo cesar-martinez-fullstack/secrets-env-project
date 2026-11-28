@@ -34,7 +34,7 @@ export const vault: Record<keyof typeof base, string> = {
   'vault.error': 'Error',
   'vault.resultsFor': 'Results for',
   'vault.searchingAll': 'Searching across all environments',
-  'vault.envSummary': '{count} secret(s) · AES-256-GCM encrypted',
+  'vault.envSummary': '{count} secret(s)',
   'vault.title': 'Vault',
   'vault.import': 'Import',
   'vault.new': 'New',

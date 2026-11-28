@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '@/components/AppIcon.vue';
 import AccentPicker from '@/components/ui/AccentPicker.vue';
 import { nextTick, reactive, ref, watch } from 'vue';
 import { APP_NAME_MAX_LENGTH, THEME_MODES } from '@secretvault/shared';
@@ -94,9 +95,11 @@ const fieldLabel = 'block text-xs font-medium text-zinc-600 dark:text-zinc-400';
               <button
                 type="button"
                 :disabled="busy"
+                class="inline-flex items-center gap-2"
                 :class="secondaryButton"
                 @click="input?.click()"
               >
+                <AppIcon name="image" :size="16" />
                 {{ settings.current.hasLogo ? t('settings.replace') : t('settings.choose') }}
               </button>
               <button

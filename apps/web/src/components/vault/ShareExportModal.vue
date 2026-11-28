@@ -85,7 +85,9 @@ async function submit(): Promise<void> {
             id="share-passphrase"
             v-model="passphrase"
             :type="visible ? 'text' : 'password'"
-            autocomplete="off"
+            autocomplete="new-password"
+            data-1p-ignore
+            data-lpignore="true"
             required
             :minlength="SHARE_MIN_PASSPHRASE"
             class="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-950"

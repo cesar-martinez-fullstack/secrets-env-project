@@ -25,7 +25,7 @@ function pickCustom(event: Event): void {
 }
 
 const swatch =
-  'block h-8 w-8 rounded-full ring-2 ring-offset-2 ring-offset-white transition-transform hover:scale-110 dark:ring-offset-zinc-900';
+  'block h-7 w-7 rounded-full ring-2 ring-offset-2 ring-offset-white transition-transform hover:scale-110 dark:ring-offset-zinc-900';
 </script>
 
 <template>
