@@ -4,11 +4,17 @@ import { DEFAULT_APPEARANCE, encodeBase64 } from '@secretvault/shared';
 import type { Appearance, SettingsDto } from '@secretvault/shared';
 import { api } from '@/lib/api';
 import { readLogoFile } from '@/lib/logo-file';
+import { ACCENT_PROPERTIES, accentAttribute, accentStyle } from '@/lib/accent-palette';
 
 const NO_LOGO: SettingsDto = { hasLogo: false, logoVersion: null, ...DEFAULT_APPEARANCE };
 
 function applyBranding({ accent, appName }: Appearance): void {
-  document.documentElement.dataset.accent = accent;
+  const root = document.documentElement;
+  root.dataset.accent = accentAttribute(accent);
+  for (const property of ACCENT_PROPERTIES) root.style.removeProperty(property);
+  for (const [property, value] of Object.entries(accentStyle(accent))) {
+    root.style.setProperty(property, value);
+  }
   document.title = appName;
 }
 

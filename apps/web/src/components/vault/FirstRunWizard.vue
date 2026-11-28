@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import AccentPicker from '@/components/ui/AccentPicker.vue';
 import { computed, ref } from 'vue';
-import { ACCENTS, APP_NAME_MAX_LENGTH, THEME_MODES, isValidAppName } from '@secretvault/shared';
+import { APP_NAME_MAX_LENGTH, THEME_MODES, isValidAppName } from '@secretvault/shared';
 import { useI18n } from '@/i18n/use-i18n';
 import { useFirstRunStore } from '@/stores/first-run';
 import { useToastStore } from '@/stores/toast';
@@ -120,28 +121,7 @@ const textField =
 
           <fieldset class="space-y-1.5">
             <legend :class="fieldLabel">{{ t('settings.accent') }}</legend>
-            <div class="flex flex-wrap gap-2">
-              <label
-                v-for="accent in ACCENTS"
-                :key="accent"
-                class="cursor-pointer"
-                :title="t(`settings.accent.${accent}`)"
-              >
-                <input
-                  v-model="firstRun.draft.accent"
-                  type="radio"
-                  name="wizard-accent"
-                  :value="accent"
-                  class="peer sr-only"
-                  :aria-label="t(`settings.accent.${accent}`)"
-                  :data-testid="`wizard-accent-${accent}`"
-                />
-                <span
-                  class="block h-7 w-7 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-white peer-checked:ring-zinc-900 peer-focus-visible:ring-zinc-500 dark:ring-offset-zinc-900 dark:peer-checked:ring-zinc-100"
-                  :class="`accent-swatch-${accent}`"
-                />
-              </label>
-            </div>
+            <AccentPicker v-model="firstRun.draft.accent" name="wizard-accent" />
           </fieldset>
 
           <div class="space-y-1.5">

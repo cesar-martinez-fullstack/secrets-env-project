@@ -11,8 +11,15 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Added
+
+- Pick any accent color, with a live preview. Very light colors are darkened a little so button text stays
+  readable.
+
 ### Changed
 
+- The default theme is now light and the "Automatic" option is gone; if you had it, you will see the light theme
+  until you choose dark.
 - Variables that arrive without a value are no longer dropped. The import preview says how many there are and
   lets you choose to import their names too (off by default); they show as "No value" until you fill them in.
   An empty value never replaces one you already have, neither when importing nor from a shared file.
