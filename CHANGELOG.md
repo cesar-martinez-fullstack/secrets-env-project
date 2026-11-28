@@ -22,11 +22,13 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 - The default theme is now light and the "Automatic" option is gone; if you had it, you will see the light theme
   until you choose dark.
+- Clicking anywhere free on a secret's row or card now selects or unselects it, not only its checkbox.
 - Technical encryption notes were removed from the unlock screen, the sidebar, the environment header and the
   vault-created notice.
 
 ### Fixed
 
+- Clicking around the secret list could leave a text cursor, as if it were editable.
 - The passphrase of a shared file could appear already filled in, most likely by the browser filling in a saved
   password.
 - Variables that arrive without a value are no longer dropped. The import preview says how many there are and

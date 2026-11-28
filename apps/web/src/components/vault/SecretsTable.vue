@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Tabla de secretos: valores enmascarados por defecto, revelado progresivo
- * con auto-ocultado a los 10s, copiado con toast y acciones por fila.
- */
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import type { SecretDto } from '@secretvault/shared';
 import AppIcon from '@/components/AppIcon.vue';
@@ -108,6 +104,17 @@ function dropOn(targetId: number): void {
 
 function shift(id: number, delta: number): void {
   emit('reorder', shiftId(orderedIds.value, id, delta));
+}
+
+// El valor revelado queda fuera para poder seleccionarlo y copiarlo a mano.
+const OWN_CLICK = 'button, input, a, [data-sensitive], [data-testid="drag-handle"]';
+
+function toggleFromRow(event: MouseEvent, id: number): void {
+  // Se mira la ruta del evento: un botón puede redibujar su icono antes de que el clic suba a la fila.
+  const handled = event
+    .composedPath()
+    .some((node) => node instanceof Element && node.matches(OWN_CLICK));
+  if (!handled) emit('toggle', id);
 }
 
 const toast = useToastStore();
@@ -235,7 +242,7 @@ async function copySecret(secret: SecretDto): Promise<void> {
     </button>
   </EmptyState>
 
-  <div v-else class="overflow-hidden">
+  <div v-else class="select-none overflow-hidden">
     <div
       class="flex flex-wrap items-center gap-3 border-b border-zinc-100 px-4 py-2 text-xs dark:border-zinc-800"
       data-testid="selection-bar"
@@ -288,10 +295,11 @@ async function copySecret(secret: SecretDto): Promise<void> {
       <li
         v-for="secret in secrets"
         :key="secret.id"
-        class="group flex items-center transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
+        class="group flex cursor-pointer items-center transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
         :class="[layout.row, selected.has(secret.id) && 'bg-indigo-50/60 dark:bg-indigo-950/30']"
         :draggable="reorderable"
         data-testid="secret-row"
+        @click="toggleFromRow($event, secret.id)"
         @dragstart="draggingId = secret.id"
         @dragover.prevent="reorderable && draggingId !== null"
         @drop.prevent="dropOn(secret.id)"
@@ -332,7 +340,6 @@ async function copySecret(secret: SecretDto): Promise<void> {
           data-testid="select-secret"
           @change="emit('toggle', secret.id)"
         />
-        <!-- Nombre (+ badge de ambiente en búsqueda global) -->
         <div class="min-w-0" :class="layout.name">
           <div class="flex min-w-0 items-center gap-2">
             <span
@@ -373,7 +380,6 @@ async function copySecret(secret: SecretDto): Promise<void> {
           </div>
         </div>
 
-        <!-- Badge de ambiente (solo en búsqueda global) -->
         <span
           class="max-w-full shrink-0 truncate rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
           :class="layout.badge"
@@ -381,7 +387,6 @@ async function copySecret(secret: SecretDto): Promise<void> {
           {{ secret.projectName }} › {{ secret.environmentName }}
         </span>
 
-        <!-- Valor enmascarado / revelado -->
         <div class="flex items-center gap-1" :class="layout.valueBox">
           <span
             v-if="!secret.hasValue"
@@ -398,7 +403,7 @@ async function copySecret(secret: SecretDto): Promise<void> {
                 :key="'v' + secret.id"
                 data-sensitive
                 :class="layout.value"
-                class="truncate rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-mono text-xs text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300"
+                class="cursor-text select-text truncate rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-mono text-xs text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300"
               >
                 {{ revealed.get(secret.id)?.value }}
               </code>
@@ -406,7 +411,7 @@ async function copySecret(secret: SecretDto): Promise<void> {
                 v-else
                 :key="'m' + secret.id"
                 :class="layout.value"
-                class="truncate select-none rounded-lg px-2.5 py-1 font-mono text-xs tracking-widest text-zinc-400 dark:text-zinc-500"
+                class="truncate rounded-lg px-2.5 py-1 font-mono text-xs tracking-widest text-zinc-400 dark:text-zinc-500"
               >
                 {{ secret.maskedValue }}
               </code>
@@ -437,7 +442,6 @@ async function copySecret(secret: SecretDto): Promise<void> {
           </template>
         </div>
 
-        <!-- Acciones -->
         <div class="flex shrink-0 items-center gap-1" :class="layout.actions">
           <button
             type="button"
