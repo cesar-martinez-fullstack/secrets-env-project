@@ -26,6 +26,7 @@ paquetes · superficie de red · flujo de trabajo del repositorio. No para decis
 | [0012](0012-audit-retention.md)                  | Retención y vaciado del historial de auditoría                  | Aceptado  |
 | [0013](0013-session-settings.md)                 | Ajustes de sesión editables, guardados en la base               | Aceptado  |
 | [0014](0014-structured-logs.md)                  | Registros estructurados propios, por lista de campos permitidos | Aceptado  |
+| [0015](0015-custom-accent-color.md)              | Color de acento propio y tema claro por defecto                 | Aceptado  |
 | [0005](0005-git-flow-and-releases.md)            | Git Flow, Conventional Commits y tags SemVer                    | Aceptado  |
 
 ## Plantilla

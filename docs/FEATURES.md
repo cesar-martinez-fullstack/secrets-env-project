@@ -41,7 +41,7 @@ La versión indica en qué release llega o llegará; el historial detallado est�
 | ID    | Funcionalidad                                                                                           | Estado | Versión |
 | ----- | ------------------------------------------------------------------------------------------------------- | ------ | ------- |
 | F-020 | Historial de auditoría local (sin valores de secretos)                                                  | Hecho  | 0.1.0   |
-| F-021 | Tema claro, oscuro o del sistema, sin parpadeo al cargar                                                | Hecho  | 0.1.0   |
+| F-021 | Tema claro (por defecto) u oscuro, sin parpadeo al cargar                                               | Hecho  | 0.1.0   |
 | F-150 | Botón «Comprobar actualizaciones» en Ajustes: informa si hay versión nueva y cómo instalarla (ADR-0010) | Hecho  | 0.2.0   |
 
 ## Despliegue
@@ -78,21 +78,23 @@ El resto del backlog (backup y restauración, borrado automático del portapapel
 
 ## Planeado · gestión de secretos y ajustes
 
-| ID    | Rebanada                                                                                                                                                | Estado | Versión |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
-| F-125 | Selección múltiple y borrado en lote, con confirmación que cuenta y lista los nombres (atómico)                                                         | Hecho  | 0.2.0   |
-| F-126 | Orden alfabético A→Z / Z→A, con la preferencia guardada                                                                                                 | Hecho  | 0.2.0   |
-| F-127 | Orden manual por ambiente: arrastrar y soltar, con botones subir y bajar (solo en modo Manual)                                                          | Hecho  | 0.2.0   |
-| F-130 | Ajustes · 1: cambiar el logo de la pantalla de entrada (PNG, JPEG o WebP; fuera de la bóveda; se ve antes de desbloquear)                               | Hecho  | 0.2.0   |
-| F-131 | Ajustes · 2: nombre de la app, color de acento y tema por defecto                                                                                       | Hecho  | 0.2.0   |
-| F-132 | Ajustes · 3: seguridad editable (auto-bloqueo, vida de sesión, borrado del portapapeles); pide contraseña                                               | Hecho  | 0.4.0   |
-| F-133 | Ajustes · 4: copia de seguridad: descargar la base cifrada desde Ajustes, pidiendo la contraseña maestra (ADR-0011)                                     | Hecho  | 0.2.0   |
-| F-134 | Idioma de la interfaz: español e inglés (selector en la entrada y en la barra; se recuerda en el navegador)                                             | Hecho  | 0.2.0   |
-| F-135 | Tema con vista previa: miniatura de la interfaz a la derecha de Ajustes que cambia al elegir modo y acento; los colores salen de una paleta reasignable | Hecho  | 0.2.0   |
-| F-136 | Asistente de primer arranque: idioma, nombre, logo y tema antes de crear la bóveda (se puede omitir)                                                    | Hecho  | 0.2.0   |
-| F-137 | Tour guiado tras crear la bóveda: crear y revelar secretos, buscar, importar, exportar, proyectos y seguridad                                           | Hecho  | 0.2.0   |
-| F-138 | Registro (logs) estructurado del API: JSON con nivel, id de petición y valores sensibles redactados; el nivel se edita en Ajustes (depende de F-132)    | Hecho  | 0.4.0   |
-| F-139 | Auditoría: retención configurable y vaciado del historial desde Ajustes (pide contraseña)                                                               | Hecho  | 0.2.0   |
+| ID    | Rebanada                                                                                                                                                | Estado      | Versión |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
+| F-125 | Selección múltiple y borrado en lote, con confirmación que cuenta y lista los nombres (atómico)                                                         | Hecho       | 0.2.0   |
+| F-126 | Orden alfabético A→Z / Z→A, con la preferencia guardada                                                                                                 | Hecho       | 0.2.0   |
+| F-127 | Orden manual por ambiente: arrastrar y soltar, con botones subir y bajar (solo en modo Manual)                                                          | Hecho       | 0.2.0   |
+| F-130 | Ajustes · 1: cambiar el logo de la pantalla de entrada (PNG, JPEG o WebP; fuera de la bóveda; se ve antes de desbloquear)                               | Hecho       | 0.2.0   |
+| F-131 | Ajustes · 2: nombre de la app, color de acento y tema por defecto                                                                                       | Hecho       | 0.2.0   |
+| F-132 | Ajustes · 3: seguridad editable (auto-bloqueo, vida de sesión, borrado del portapapeles); pide contraseña                                               | Hecho       | 0.4.0   |
+| F-133 | Ajustes · 4: copia de seguridad: descargar la base cifrada desde Ajustes, pidiendo la contraseña maestra (ADR-0011)                                     | Hecho       | 0.2.0   |
+| F-134 | Idioma de la interfaz: español e inglés (selector en la entrada y en la barra; se recuerda en el navegador)                                             | Hecho       | 0.2.0   |
+| F-135 | Tema con vista previa: miniatura de la interfaz a la derecha de Ajustes que cambia al elegir modo y acento; los colores salen de una paleta reasignable | Hecho       | 0.2.0   |
+| F-136 | Asistente de primer arranque: idioma, nombre, logo y tema antes de crear la bóveda (se puede omitir)                                                    | Hecho       | 0.2.0   |
+| F-137 | Tour guiado tras crear la bóveda: crear y revelar secretos, buscar, importar, exportar, proyectos y seguridad                                           | Hecho       | 0.2.0   |
+| F-138 | Registro (logs) estructurado del API: JSON con nivel, id de petición y valores sensibles redactados; el nivel se edita en Ajustes (depende de F-132)    | Hecho       | 0.4.0   |
+| F-139 | Auditoría: retención configurable y vaciado del historial desde Ajustes (pide contraseña)                                                               | Hecho       | 0.2.0   |
+| F-143 | Importar variables sin valor si se pide, marcadas «Sin valor» para llenarlas después; nunca reemplazan una existente                                    | En revisión | —       |
+| F-144 | Color de acento propio con vista previa, oscurecido si hace falta para que se lea (ADR-0015)                                                            | En revisión | —       |
 
 Los ajustes son **por instancia** (quien tiene la bóveda abierta los administra, sin roles) y se guardan fuera de
 la bóveda, en la carpeta de datos, para poder leerse antes de desbloquear. El logo solo admite imágenes

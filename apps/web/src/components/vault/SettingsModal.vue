@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import AppIcon from '@/components/AppIcon.vue';
+import AccentPicker from '@/components/ui/AccentPicker.vue';
 import { nextTick, reactive, ref, watch } from 'vue';
-import { ACCENTS, APP_NAME_MAX_LENGTH, THEME_MODES } from '@secretvault/shared';
+import { APP_NAME_MAX_LENGTH, THEME_MODES } from '@secretvault/shared';
 import type { Appearance } from '@secretvault/shared';
 import { useI18n } from '@/i18n/use-i18n';
 import { useSettingsStore } from '@/stores/settings';
@@ -93,9 +95,11 @@ const fieldLabel = 'block text-xs font-medium text-zinc-600 dark:text-zinc-400';
               <button
                 type="button"
                 :disabled="busy"
+                class="inline-flex items-center gap-2"
                 :class="secondaryButton"
                 @click="input?.click()"
               >
+                <AppIcon name="image" :size="16" />
                 {{ settings.current.hasLogo ? t('settings.replace') : t('settings.choose') }}
               </button>
               <button
@@ -144,28 +148,7 @@ const fieldLabel = 'block text-xs font-medium text-zinc-600 dark:text-zinc-400';
 
           <fieldset class="space-y-1.5">
             <legend :class="fieldLabel">{{ t('settings.accent') }}</legend>
-            <div class="flex flex-wrap gap-2">
-              <label
-                v-for="accent in ACCENTS"
-                :key="accent"
-                class="cursor-pointer"
-                :title="t(`settings.accent.${accent}`)"
-              >
-                <input
-                  v-model="draft.accent"
-                  type="radio"
-                  name="accent"
-                  :value="accent"
-                  class="peer sr-only"
-                  :aria-label="t(`settings.accent.${accent}`)"
-                  :data-testid="`accent-${accent}`"
-                />
-                <span
-                  class="block h-8 w-8 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-white peer-checked:ring-zinc-900 peer-focus-visible:ring-zinc-500 dark:ring-offset-zinc-900 dark:peer-checked:ring-zinc-100"
-                  :class="`accent-swatch-${accent}`"
-                />
-              </label>
-            </div>
+            <AccentPicker v-model="draft.accent" name="accent" />
           </fieldset>
 
           <div class="space-y-1.5">

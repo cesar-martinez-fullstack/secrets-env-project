@@ -108,6 +108,9 @@ loopback, y el servidor rechaza cualquier `Host`/`Origin` ajeno (anti DNS-rebind
     fallidos sin credenciales pueden desplazar a otros de su clase. Recargar la página cancela un vaciado del
     portapapeles pendiente. El historial no es evidencia a prueba de manipulación.
 
+14. **Color propio (ADR-0015):** además de los acentos predefinidos se admite solo `#rrggbb` en minúsculas, validado
+    en el API y al releer el archivo de ajustes; sustituye a lo dicho en el punto 10 sobre la lista cerrada.
+
 ## Checklist de revisión (para cada PR que toque auth/crypto/rutas)
 
 1. ¿Nueva ruta? → actualizar `ROUTE_MANIFEST` + decidir si es pública (revisión).

@@ -11,6 +11,30 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Added
+
+- Pick any accent color, with a live preview. Very light colors are darkened a little so button text stays
+  readable.
+- Flags on the language choice of the first-run wizard, and icons on the logo and file buttons and on each step
+  of the guided tour.
+
+### Changed
+
+- The default theme is now light and the "Automatic" option is gone; if you had it, you will see the light theme
+  until you choose dark.
+- Clicking anywhere free on a secret's row or card now selects or unselects it, not only its checkbox.
+- Technical encryption notes were removed from the unlock screen, the sidebar, the environment header and the
+  vault-created notice.
+
+### Fixed
+
+- Clicking around the secret list could leave a text cursor, as if it were editable.
+- The passphrase of a shared file could appear already filled in, most likely by the browser filling in a saved
+  password.
+- Variables that arrive without a value are no longer dropped. The import preview says how many there are and
+  lets you choose to import their names too (off by default); they show as "No value" until you fill them in.
+  An empty value never replaces one you already have, neither when importing nor from a shared file.
+
 ## [0.4.0] - 2026-11-28
 
 Version 0.3.0 was never published (it has no tag or release), so this one includes everything since 0.2.0.

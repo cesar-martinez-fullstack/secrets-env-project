@@ -1,6 +1,6 @@
 /**
  * Store de tema. La elección de la persona (guardada en el navegador) manda; sin ella se usa el
- * tema por defecto de la instancia, y "system" sigue al sistema operativo.
+ * tema por defecto de la instancia.
  */
 import { defineStore } from 'pinia';
 import { computed, ref, watchEffect } from 'vue';
@@ -17,24 +17,12 @@ function readStoredMode(): ThemeMode | null {
   return isThemeMode(stored) ? stored : null;
 }
 
-function detectSystemDark(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
 export const useThemeStore = defineStore('theme', () => {
   const settings = useSettingsStore();
   const chosen = ref<ThemeMode | null>(readStoredMode());
-  const systemDark = ref(detectSystemDark());
 
   const mode = computed<ThemeMode>(() => chosen.value ?? settings.current.defaultTheme);
-
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-    systemDark.value = event.matches;
-  });
-
-  const isDark = computed(() =>
-    mode.value === 'system' ? systemDark.value : mode.value === 'dark',
-  );
+  const isDark = computed(() => mode.value === 'dark');
 
   watchEffect(() => {
     document.documentElement.classList.toggle('dark', isDark.value);
@@ -49,5 +37,5 @@ export const useThemeStore = defineStore('theme', () => {
     setMode(isDark.value ? 'light' : 'dark');
   }
 
-  return { mode, isDark, systemDark, setMode, toggle };
+  return { mode, isDark, setMode, toggle };
 });

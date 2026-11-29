@@ -76,6 +76,8 @@ export interface SecretSummary {
   projectName: string;
   name: string;
   maskedValue: string;
+  /** `false`: importado sin valor, pendiente de rellenar. */
+  hasValue: boolean;
   hasNote: boolean;
   importedAt: Date | null;
   position: number;

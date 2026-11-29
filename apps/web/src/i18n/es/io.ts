@@ -1,4 +1,10 @@
 export const io = {
+  'import.emptyCount': '{count} sin valor',
+  'import.includeEmpty': 'Importar también las {count} variables sin valor',
+  'import.emptyHint':
+    'Quedarán marcadas «Sin valor» para que las rellenes. Una variable sin valor nunca reemplaza una que ya tengas.',
+  'import.emptyHintPostman':
+    'Postman exporta el valor inicial: si el tuyo estaba solo como valor actual, llega vacío. Quedarán marcadas «Sin valor» y nunca reemplazan una variable que ya tengas.',
   'import.title': 'Importar variables',
   'import.leadStart': 'Elige un archivo o pega su contenido en formato',
   'import.leadMiddle': ', CSV o JSON para importarlo al ambiente',
@@ -6,7 +12,6 @@ export const io = {
   'import.postman.environment': 'Postman · Environment',
   'import.postman.globals': 'Postman · Globals',
   'import.postman.collection': 'Postman · Colección',
-  'import.skippedEmpty': '{count} sin valor (se omiten)',
   'import.skippedDisabled': '{count} desactivada(s) (se omiten)',
   'import.nothingToImport': 'Ninguna variable de este archivo tiene un valor que importar.',
   'import.destination': 'Dónde importar',
@@ -68,6 +73,9 @@ export const io = {
   'shareExport.failed': 'No se pudo compartir',
 
   'shareImport.title': 'Importar archivo compartido',
+  'shareImport.chooseFile': 'Elegir archivo',
+  'shareImport.noFile': 'Ningún archivo elegido',
+  'shareImport.passphrasePlaceholder': 'Escribe la frase que te compartieron',
   'shareImport.file': 'Archivo (.svshare)',
   'shareImport.passphrase': 'Frase de paso',
   'shareImport.open': 'Abrir archivo',

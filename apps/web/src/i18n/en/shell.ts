@@ -28,13 +28,11 @@ export const shell: Record<keyof typeof base, string> = {
     '. Keep it away from this computer: without the password and that key, your secrets are',
   'unlock.warningEnd': 'unrecoverable',
   'unlock.warningTail': 'by design.',
-  'unlock.footer': 'PBKDF2-SHA256 · AES-256-GCM · keys only in memory',
   'unlock.toastRecoveredTitle': 'Access recovered',
   'unlock.toastRecoveredBody': 'Your master password has been replaced.',
   'unlock.toastUnlockedTitle': 'Vault unlocked',
   'unlock.toastUnlockedBody': 'Auto-lock after {minutes} min of inactivity.',
   'unlock.toastCreatedTitle': 'Vault created',
-  'unlock.toastCreatedBody': 'Your master password derives the AES-256 key in RAM.',
   'app.lockedTitle': 'Vault locked',
   'app.lockedBody': 'Session closed by inactivity or manually.',
 
@@ -63,7 +61,6 @@ export const shell: Record<keyof typeof base, string> = {
   'sidebar.deleteProject': 'Delete project {name}',
   'sidebar.noEnvs': 'No environments.',
   'sidebar.noProjects': 'No projects yet.',
-  'sidebar.footer': 'AES-256-GCM · RAM only',
 
   'projectForm.rename': 'Rename project',
   'projectForm.new': 'New project',

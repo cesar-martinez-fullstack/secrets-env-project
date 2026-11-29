@@ -100,7 +100,7 @@ async function submit(): Promise<void> {
       );
     } else {
       await vault.setup(password.value);
-      toast.push('success', t('unlock.toastCreatedTitle'), t('unlock.toastCreatedBody'));
+      toast.push('success', t('unlock.toastCreatedTitle'));
       await applyWizardChoices();
       tour.request();
     }
@@ -285,10 +285,6 @@ async function submit(): Promise<void> {
             {{ t('unlock.warningTail') }}
           </span>
         </div>
-
-        <p class="mt-6 text-center text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-600">
-          {{ t('unlock.footer') }}
-        </p>
       </div>
     </Transition>
   </div>

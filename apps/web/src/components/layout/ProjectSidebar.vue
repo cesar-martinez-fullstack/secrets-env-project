@@ -228,12 +228,5 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
         {{ t('sidebar.noProjects') }}
       </p>
     </nav>
-
-    <div class="border-t border-zinc-200/80 p-3 dark:border-zinc-800">
-      <div class="flex items-center gap-2 px-2 text-xs text-zinc-400 dark:text-zinc-500">
-        <AppIcon name="shield" :size="14" class="text-emerald-500" />
-        <span>{{ t('sidebar.footer') }}</span>
-      </div>
-    </div>
   </aside>
 </template>

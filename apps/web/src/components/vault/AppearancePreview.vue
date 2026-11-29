@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import type { Accent, ThemeMode } from '@secretvault/shared';
 import { useI18n } from '@/i18n/use-i18n';
 import { useSettingsStore } from '@/stores/settings';
-import { useThemeStore } from '@/stores/theme';
+import { accentAttribute, accentStyle } from '@/lib/accent-palette';
 import AppIcon from '@/components/AppIcon.vue';
 
 const props = defineProps<{
@@ -14,19 +14,17 @@ const props = defineProps<{
 }>();
 
 const settings = useSettingsStore();
-const themeStore = useThemeStore();
 const { t } = useI18n();
 
 const logoSrc = computed(() => (props.logo === undefined ? settings.logoUrl : props.logo));
-const isDark = computed(() =>
-  props.theme === 'system' ? themeStore.systemDark : props.theme === 'dark',
-);
+const isDark = computed(() => props.theme === 'dark');
 const rows = ['API_KEY', 'DATABASE_URL', 'STRIPE_TOKEN'] as const;
 </script>
 
 <template>
   <div
-    :data-accent="accent"
+    :data-accent="accentAttribute(accent)"
+    :style="accentStyle(accent)"
     :class="{ dark: isDark }"
     class="select-none overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
     aria-hidden="true"

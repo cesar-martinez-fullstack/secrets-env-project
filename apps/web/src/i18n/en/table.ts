@@ -15,6 +15,8 @@ export const table: Record<keyof typeof base, string> = {
   'table.edit': 'Edit secret',
   'table.delete': 'Delete secret',
   'table.select': 'Select {name}',
+  'table.noValue': 'No value',
+  'table.noValueTitle': 'Imported without a value: edit it to add one',
   'table.selectAll': 'Select all',
   'table.selectPage': 'Select this page',
   'table.pagesLabel': 'Secret pages',

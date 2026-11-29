@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'bun:test';
-import { APP_NAME_MAX_LENGTH, DEFAULT_APPEARANCE, validateAppearance } from '../src/appearance';
+import {
+  APP_NAME_MAX_LENGTH,
+  DEFAULT_APPEARANCE,
+  validateAppearance,
+  THEME_MODES,
+  isAccent,
+  isThemeMode,
+} from '../src/appearance';
 
 describe('validateAppearance', () => {
   it('should accept the defaults', () => {
@@ -33,5 +40,35 @@ describe('validateAppearance', () => {
     });
 
     expect(issues.map((issue) => issue.field)).toEqual(['accent', 'defaultTheme']);
+  });
+});
+
+describe('light by default and custom accents', () => {
+  it('should start light and offer only light and dark', () => {
+    expect(DEFAULT_APPEARANCE.defaultTheme).toBe('light');
+    expect([...THEME_MODES]).toEqual(['light', 'dark']);
+    expect(isThemeMode('system')).toBe(false);
+  });
+
+  it.each(['#1d4ed8', '#FF8800'.toLowerCase(), '#000000'])(
+    'should accept the color %s',
+    (color) => {
+      expect(isAccent(color)).toBe(true);
+    },
+  );
+
+  it.each([
+    '#fff',
+    '#12345',
+    '#1234567',
+    '#GGGGGG',
+    '#ABCDEF',
+    'red',
+    '#123456; background: url(x)',
+    'url(#123456)',
+    `#123456${String.fromCharCode(10)}`,
+    123456,
+  ])('should reject %p as an accent', (value) => {
+    expect(isAccent(value)).toBe(false);
   });
 });

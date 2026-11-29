@@ -28,13 +28,11 @@ export const shell = {
     '. Guárdala fuera de este equipo: sin la contraseña ni esa clave, los secretos son',
   'unlock.warningEnd': 'irrecuperables',
   'unlock.warningTail': 'por diseño.',
-  'unlock.footer': 'PBKDF2-SHA256 · AES-256-GCM · claves solo en memoria',
   'unlock.toastRecoveredTitle': 'Acceso recuperado',
   'unlock.toastRecoveredBody': 'Tu contraseña maestra fue reemplazada.',
   'unlock.toastUnlockedTitle': 'Bóveda desbloqueada',
   'unlock.toastUnlockedBody': 'Auto-lock en {minutes} min de inactividad.',
   'unlock.toastCreatedTitle': 'Bóveda creada',
-  'unlock.toastCreatedBody': 'Tu contraseña maestra deriva la clave AES-256 en RAM.',
   'app.lockedTitle': 'Bóveda bloqueada',
   'app.lockedBody': 'Sesión cerrada por inactividad o manualmente.',
 
@@ -63,7 +61,6 @@ export const shell = {
   'sidebar.deleteProject': 'Eliminar proyecto {name}',
   'sidebar.noEnvs': 'Sin ambientes.',
   'sidebar.noProjects': 'Sin proyectos todavía.',
-  'sidebar.footer': 'AES-256-GCM · solo en RAM',
 
   'projectForm.rename': 'Renombrar proyecto',
   'projectForm.new': 'Nuevo proyecto',
