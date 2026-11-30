@@ -28,6 +28,9 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ### Fixed
 
+- Importing an exported `.env` file could silently alter values: quotes (including JSON) came back with added
+  backslashes and only the first line of a multi-line value survived. Files exported earlier with quotes now import
+  correctly; multi-line values from those older files must be exported again.
 - Clicking around the secret list could leave a text cursor, as if it were editable.
 - The passphrase of a shared file could appear already filled in, most likely by the browser filling in a saved
   password.
