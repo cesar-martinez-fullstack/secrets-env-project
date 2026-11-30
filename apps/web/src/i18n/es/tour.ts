@@ -9,7 +9,7 @@ export const tour = {
     'Agrupa tus carpetas en proyectos y ponles el nombre que quieras. Desde aquí también compartes un proyecto o una carpeta en un archivo cifrado con una frase de paso.',
   'tour.new-secret.title': 'Crea secretos',
   'tour.new-secret.body':
-    'Añade una variable con su valor y una nota. Los valores aparecen enmascarados: revélalos solo cuando haga falta, y cada revelado queda en la auditoría.',
+    'Escribe la clave y el valor arriba de la lista y pulsa Enter, o usa «Nuevo» para añadir también una nota. Los valores aparecen enmascarados: revélalos solo cuando haga falta, y cada revelado queda en la auditoría.',
   'tour.search.title': 'Busca al instante',
   'tour.search.body': 'Encuentra secretos por nombre en todas las carpetas mientras escribes.',
   'tour.import.title': 'Importa un .env',

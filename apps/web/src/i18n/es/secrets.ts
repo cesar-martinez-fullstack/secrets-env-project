@@ -1,4 +1,12 @@
 export const secrets = {
+  'quickAdd.label': 'Crear un secreto rápido',
+  'quickAdd.name': 'Clave',
+  'quickAdd.namePlaceholder': 'Clave (ej. API_KEY)',
+  'quickAdd.value': 'Valor',
+  'quickAdd.create': 'Crear',
+  'quickAdd.created': 'Creado',
+  'quickAdd.invalidName':
+    'La clave admite letras sin tilde, números, guiones y puntos, sin espacios. Debe empezar por una letra o por _.',
   'secretForm.titleEdit': 'Editar «{name}»',
   'secretForm.titleNew': 'Nuevo secreto',
   'secretForm.name': 'Nombre de la variable',

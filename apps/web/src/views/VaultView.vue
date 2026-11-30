@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Vista principal: barra superior, sidebar de ambientes y tabla de secretos
- * con todos los modales (CRUD, importar, exportar, confirmaciones).
- */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EnvironmentDto, ProjectDto, SecretDto } from '@secretvault/shared';
@@ -22,6 +18,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import ProjectSidebar from '@/components/layout/ProjectSidebar.vue';
 import SecretsTable from '@/components/vault/SecretsTable.vue';
 import SecretFormModal from '@/components/vault/SecretFormModal.vue';
+import QuickAddSecret from '@/components/vault/QuickAddSecret.vue';
 import ImportModal from '@/components/vault/ImportModal.vue';
 import ShareExportModal from '@/components/vault/ShareExportModal.vue';
 import ShareImportModal from '@/components/vault/ShareImportModal.vue';
@@ -202,7 +199,10 @@ function openCreateEnv(project: ProjectDto): void {
 function openCreateFirstEnv(): void {
   const first = data.projects[0];
   if (first) openCreateEnv(first);
+  else openCreateProject();
 }
+
+const hasList = computed(() => data.environments.length > 0 || data.isSearching);
 
 function openRenameEnv(env: EnvironmentDto): void {
   envModalEditing.value = env;
@@ -346,7 +346,7 @@ async function runConfirm(): Promise<void> {
           <div v-if="!data.isSearching" class="flex items-center gap-2">
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               :disabled="data.activeEnvId === null"
               data-tour="import"
               @click="importOpen = true"
@@ -367,8 +367,13 @@ async function runConfirm(): Promise<void> {
           </div>
         </div>
 
-        <!-- Lista de secretos -->
-        <div ref="listCard" class="card mx-4 mb-10 scroll-mt-20 sm:mx-6">
+        <QuickAddSecret
+          v-if="data.activeEnvId !== null && !data.isSearching"
+          :key="data.activeEnvId"
+          :environment-id="data.activeEnvId"
+        />
+
+        <div v-if="hasList" ref="listCard" class="card mx-4 mb-10 scroll-mt-20 sm:mx-6">
           <div
             v-if="data.isSearching && data.secrets.length > 0"
             class="border-b border-zinc-100 px-4 py-2 text-xs text-zinc-400 dark:border-zinc-800"
@@ -405,7 +410,6 @@ async function runConfirm(): Promise<void> {
           />
         </div>
 
-        <!-- Sin ambientes -->
         <div
           v-if="data.environments.length === 0 && !data.loadingEnvs"
           class="card mx-4 mb-10 sm:mx-6"

@@ -9,7 +9,7 @@ export const tour = {
     'Group your folders into projects and name them however you like. From here you can also share a project or a folder in an encrypted file with a passphrase.',
   'tour.new-secret.title': 'Create secrets',
   'tour.new-secret.body':
-    'Add a variable with its value and a note. Values appear masked: reveal them only when needed, and every reveal is recorded in the audit log.',
+    'Type the key and value above the list and press Enter, or use «New» to add a note too. Values appear masked: reveal them only when needed, and every reveal is recorded in the audit log.',
   'tour.search.title': 'Search instantly',
   'tour.search.body': 'Find secrets by name across all folders as you type.',
   'tour.import.title': 'Import a .env',
