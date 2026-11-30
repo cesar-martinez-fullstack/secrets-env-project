@@ -260,3 +260,23 @@ describe('loadDotEnv', () => {
     });
   });
 });
+
+describe('desktop mode', () => {
+  const windowsBinary = { standalone: true, platform: 'win32' };
+
+  it.each([
+    [windowsBinary, true],
+    [{ standalone: false, platform: 'win32' }, false],
+    [{ standalone: true, platform: 'linux' }, false],
+    [{ standalone: true, platform: 'darwin' }, false],
+  ])('should default from the runtime %o', (runtime, expected) => {
+    expect(loadConfig({}, runtime).desktop).toBe(expected);
+  });
+
+  it('should let SV_DESKTOP force it both ways', () => {
+    expect(loadConfig({ SV_DESKTOP: 'false' }, windowsBinary).desktop).toBe(false);
+    expect(
+      loadConfig({ SV_DESKTOP: 'true' }, { standalone: false, platform: 'linux' }).desktop,
+    ).toBe(true);
+  });
+});

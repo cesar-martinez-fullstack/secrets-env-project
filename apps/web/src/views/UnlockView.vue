@@ -13,6 +13,8 @@ import { useToastStore } from '@/stores/toast';
 import { useSettingsStore } from '@/stores/settings';
 import { useFirstRunStore } from '@/stores/first-run';
 import { useTourStore } from '@/stores/tour';
+import { useDesktopStore } from '@/stores/desktop';
+import { useShutdown } from '@/lib/use-shutdown';
 import { useI18n } from '@/i18n/use-i18n';
 import AppIcon from '@/components/AppIcon.vue';
 import BrandMark from '@/components/ui/BrandMark.vue';
@@ -23,6 +25,8 @@ const vault = useVaultStore();
 const settings = useSettingsStore();
 const firstRun = useFirstRunStore();
 const tour = useTourStore();
+const desktop = useDesktopStore();
+const shutdown = useShutdown();
 const toast = useToastStore();
 const { t, describeError, localeStore } = useI18n();
 
@@ -120,6 +124,16 @@ async function submit(): Promise<void> {
       backgroundImage: 'radial-gradient(60% 50% at 50% 0%, rgba(79,70,229,0.07), transparent 70%)',
     }"
   >
+    <button
+      v-if="desktop.enabled"
+      type="button"
+      class="absolute left-4 top-4 flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400"
+      data-testid="shutdown-app"
+      @click="shutdown"
+    >
+      <AppIcon name="power" :size="14" />
+      {{ t('desktop.shutdown') }}
+    </button>
     <button
       type="button"
       class="absolute right-4 top-4 rounded-lg px-2.5 py-2 text-xs font-semibold uppercase text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"

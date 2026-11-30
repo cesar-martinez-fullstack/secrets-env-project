@@ -74,7 +74,7 @@ describe('API integration — ciclo de vida completo', () => {
   it('GET /api/health responde ok', async () => {
     const res = await get('/api/health', false);
     expect(res.status).toBe(200);
-    expect(await json(res)).toEqual({ status: 'ok', app: 'SecretVault' });
+    expect(await json(res)).toEqual({ status: 'ok', app: 'SecretVault', desktop: false });
   });
 
   it('GET /api/vault/status reporta bóveda no inicializada', async () => {

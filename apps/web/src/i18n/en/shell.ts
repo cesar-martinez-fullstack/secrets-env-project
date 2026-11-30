@@ -36,6 +36,12 @@ export const shell: Record<keyof typeof base, string> = {
   'app.lockedTitle': 'Vault locked',
   'app.lockedBody': 'Session closed by inactivity or manually.',
 
+  'desktop.shutdown': 'Shut down SecretVault',
+  'desktop.shutdownFailed': 'Could not shut down SecretVault',
+  'desktop.stoppedTitle': 'SecretVault has shut down',
+  'desktop.lostTitle': 'SecretVault is off',
+  'desktop.reopen': 'Open it again from its icon; you can close this tab.',
+
   'topbar.searchPlaceholder': 'Search all folders…',
   'topbar.clearSearch': 'Clear search',
   'topbar.audit': 'Audit history',
