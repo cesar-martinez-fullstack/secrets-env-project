@@ -18,6 +18,12 @@ import {
 } from '@secretvault/shared';
 
 const MAX_DOTENV_LEVELS = 4;
+// Junto al ejecutable y su carpeta padre: más arriba el `.env` puede ser de otro proyecto.
+const DESKTOP_DOTENV_LEVELS = 2;
+
+export function dotEnvLevels(desktop: boolean): number {
+  return desktop ? DESKTOP_DOTENV_LEVELS : MAX_DOTENV_LEVELS;
+}
 
 /**
  * Carga el primer archivo `.env` encontrado (cwd → raíces superiores) en el entorno
@@ -26,6 +32,7 @@ const MAX_DOTENV_LEVELS = 4;
  */
 export function loadDotEnv(
   currentEnv: Record<string, string | undefined> = Bun.env,
+  maxLevels: number = MAX_DOTENV_LEVELS,
 ): string | null {
   const explicit = currentEnv.SV_ENV_FILE;
   let file: string | null = null;
@@ -35,7 +42,7 @@ export function loadDotEnv(
     if (existsSync(candidate)) file = candidate;
   } else {
     let dir = resolve('.');
-    for (let level = 0; level < MAX_DOTENV_LEVELS && !file; level++) {
+    for (let level = 0; level < maxLevels && !file; level++) {
       const candidate = join(dir, '.env');
       if (existsSync(candidate)) {
         file = candidate;
@@ -89,6 +96,25 @@ export interface ApiConfig {
   /** Detalle de los registros mientras no se guarde otro desde Ajustes. */
   logLevel: LogLevel;
   isProduction: boolean;
+  /** Ejecutable de escritorio: sin consola, abre el navegador y se apaga sin pestañas (ADR-0016). */
+  desktop: boolean;
+}
+
+export interface RuntimeInfo {
+  standalone: boolean;
+  platform: string;
+}
+
+export function currentRuntime(): RuntimeInfo {
+  return { standalone: Bun.isStandaloneExecutable, platform: process.platform };
+}
+
+export function isDesktopMode(
+  env: Record<string, string | undefined>,
+  runtime: RuntimeInfo,
+): boolean {
+  if (env.SV_DESKTOP === 'true' || env.SV_DESKTOP === 'false') return env.SV_DESKTOP === 'true';
+  return runtime.standalone && runtime.platform === 'win32';
 }
 
 /** Hosts de loopback: lo único aceptado por defecto (la app es solo para este equipo). */
@@ -140,7 +166,10 @@ export function insecureExposureWarning(
   );
 }
 
-export function loadConfig(env: Record<string, string | undefined> = Bun.env): ApiConfig {
+export function loadConfig(
+  env: Record<string, string | undefined> = Bun.env,
+  runtime: RuntimeInfo = currentRuntime(),
+): ApiConfig {
   const port = clamp(toInt(env.PORT, 3000), 1, 65_535);
   const isProduction = env.NODE_ENV === 'production';
   return {
@@ -163,5 +192,6 @@ export function loadConfig(env: Record<string, string | undefined> = Bun.env): A
     updateCheckEnabled: env.SV_UPDATE_CHECK !== 'false',
     logLevel: isLogLevel(env.SV_LOG_LEVEL) ? env.SV_LOG_LEVEL : 'info',
     isProduction,
+    desktop: isDesktopMode(env, runtime),
   };
 }

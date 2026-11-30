@@ -1,10 +1,8 @@
 # 📋 Contexto del proyecto — SecretVault
 
-> **Documento de handoff** para cualquier agente o desarrollador que tome este proyecto.
-> Contiene: qué es, qué está implementado, decisiones técnicas y POR QUÉ, qué falta,
-> convenciones de trabajo y lecciones aprendidas durante la construcción.
-> Última actualización: 2026-11-09 · Estado: **verificado (tests/typecheck/lint verdes), sin commits iniciales**.
-> Mantenimiento a cargo de Claude (ver [CLAUDE.md](../CLAUDE.md)). Pendientes: [TODO.md](TODO.md).
+> **Referencia de diseño**, escrita al inicio del proyecto: criptografía, modelo de datos y su porqué.
+> Las cifras, el estado de Docker y el historial de verificación son de esa época (2026-11-09).
+> **El estado actual está en [HANDOFF.md](HANDOFF.md).**
 
 ---
 
@@ -262,33 +260,18 @@ de forma nativa en Windows/Linux/macOS (verificado). Para config persistente usa
 - Estado actual: imagen `secretvault:latest` existe; contenedor y volumen fueron
   ELIMINADOS (pruebas). Relanzar con `docker compose up -d --build`.
 
-## 12. ⚠️ PENDIENTE
+## 12. Estado y pendientes
 
-La lista viva y priorizada está en **[TODO.md](TODO.md)**. Lo esencial:
+El estado actual está en **[HANDOFF.md](HANDOFF.md)** y lo pendiente en [FEATURES.md](FEATURES.md),
+[ISSUES.md](ISSUES.md) y [TODO.md](TODO.md). Limitaciones de diseño que siguen aquí:
 
-1. **NO HAY COMMITS AÚN** (todo untracked). Presentar plan de commits y esperar confirmación
-   explícita del usuario antes de cualquier `git commit` (Conventional Commits en inglés, sin
-   metadata de IA). Aún no existe el repositorio remoto.
-2. CI/CD y flujo de ramas/releases: ya definidos (`.github/`, `docs/GIT_WORKFLOW.md`); pendiente
-   el primer push y tag `v0.1.0` (repo: github.com/cesar-martinez-fullstack/secrets-env-project).
-3. Refactors de arquitectura pendientes (Strategy de exportadores, Value Objects, presenters,
-   Clock, alias de imports) y tests de frontend: ver TODO.
-4. `.env`: solo se carga el PRIMER `.env` encontrado (cwd → arriba); no se mergean niveles.
-5. PDF: fuentes base WinAnsi; caracteres fuera de latin-1 se sustituyen por `?`.
-6. `bun run build` regenera `dist/` y `apps/api/public` (ambos gitignored).
+- `.env`: solo se carga el PRIMER `.env` encontrado (cwd → arriba); no se mergean niveles.
+- PDF: fuentes base WinAnsi; los caracteres fuera de latin-1 se sustituyen por `?`.
+- `bun run build` regenera `dist/` y `apps/api/public` (ambos ignorados por Git).
 
-## 13. Convenciones de trabajo (formalizadas en [CLAUDE.md](../CLAUDE.md) y `.claude/rules/`)
+## 13. Convenciones de trabajo
 
-1. Analizar antes de escribir; tras cambios en `.ts` correr `bun test` y
-   `bun run typecheck` — no reportar tarea completa con errores.
-2. Tras tocar auth/crypto/rutas nuevas → checklist OWASP (docs/SECURITY.md §checklist)
-   y reportar "OWASP review: sin hallazgos" o hallazgos con severidad. CRÍTICO/ALTO
-   sin resolver = tarea NO completa.
-3. Commits: Conventional Commits en inglés, sin metadata de IA, plan presentado al
-   usuario y confirmación explícita antes de `git commit`.
-4. No agrupar cambios no relacionados en un commit.
-5. No ignorar warnings del IDE ni warnings de ESLint sin decidir (hoy: 32 warns
-   aceptados como informativos).
+Formalizadas en [CLAUDE.md](../CLAUDE.md), `.claude/rules/` y [AGENTS.md](AGENTS.md).
 
 ## 14. Cheatsheet de comandos
 

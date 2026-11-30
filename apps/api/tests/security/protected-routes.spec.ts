@@ -31,11 +31,17 @@ export const PUBLIC_ROUTES = new Set<string>([
   // Recuperación de acceso: no hay sesión (se olvidó la contraseña). La protege la clave de
   // recuperación de 256 bits + rate limit (10/15 min) + auditoría de los fallos.
   'POST /api/vault/recover',
+  // Solo existen en modo escritorio (ADR-0016): se puede apagar con la bóveda bloqueada y el latido
+  // no prolonga ninguna sesión. No exponen datos; las protegen hostGuard y originGuard.
+  'POST /api/app/presence',
+  'POST /api/app/shutdown',
 ]);
 
 /** Manifest completo de rutas del API (method + path). */
 export const ROUTE_MANIFEST: string[] = [
   'GET /api/health',
+  'POST /api/app/presence',
+  'POST /api/app/shutdown',
   'GET /api/vault/status',
   'POST /api/vault/setup',
   'POST /api/vault/unlock',
@@ -97,6 +103,7 @@ const ROUTE_FILES: Record<string, string> = {
   'security.routes.ts': '/api/security-settings',
   'settings.routes.ts': '/api/settings',
   'update.routes.ts': '/api/update',
+  'app.routes.ts': '/api/app',
 };
 
 function scanRouteFiles(): string[] {
@@ -127,7 +134,7 @@ beforeAll(() => {
   const publicDir = join(rootDir, 'public');
   mkdirSync(publicDir, { recursive: true });
   writeFileSync(join(publicDir, 'index.html'), '<title>SecretVault</title>');
-  const config = makeTestConfig(rootDir);
+  const config = makeTestConfig(rootDir, { desktop: true });
   container = createContainer(config);
   app = createApp(container);
 });

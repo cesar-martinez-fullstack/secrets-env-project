@@ -19,6 +19,7 @@ import type {
   RenameProjectRequestDto,
   CreateSecretRequestDto,
   EnvironmentDto,
+  HealthDto,
   ProjectDto,
   AuditRetentionDto,
   ClearAuditRequestDto,
@@ -154,6 +155,13 @@ async function requestFile(path: string, init: RequestInit): Promise<DownloadedF
 }
 
 export const api = {
+  // ── Aplicación ────────────────────────────────────────────────────────
+  getHealth: () => request<HealthDto>('/api/health'),
+
+  sendPresence: () => request<null>('/api/app/presence', { method: 'POST' }),
+
+  shutdownApp: () => request<null>('/api/app/shutdown', { method: 'POST' }),
+
   // ── Bóveda ────────────────────────────────────────────────────────────
   getVaultStatus: () => request<VaultStatusDto>('/api/vault/status'),
 

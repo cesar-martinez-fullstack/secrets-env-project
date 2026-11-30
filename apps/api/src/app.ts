@@ -4,6 +4,7 @@
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { DomainError } from '@secretvault/core';
+import type { HealthDto } from '@secretvault/shared';
 import { vaultRoutes } from './routes/vault.routes';
 import { projectRoutes } from './routes/projects.routes';
 import { shareRoutes } from './routes/share.routes';
@@ -13,13 +14,20 @@ import { secretRoutes } from './routes/secrets.routes';
 import { auditRoutes } from './routes/audit.routes';
 import { securityRoutes } from './routes/security.routes';
 import { updateRoutes } from './routes/update.routes';
+import { appRoutes, type DesktopControls } from './routes/app.routes';
 import { serveWebApp } from './http/static';
+import { jsonResponse } from './http/helpers';
 import { describeError, requestLog } from './logging/request-log';
 import { hostGuard, originGuard, securityHeaders } from './middleware/security';
 import type { Container } from './container';
 import type { AppEnv } from './middleware/auth';
 
-export function createApp(container: Container): Hono<AppEnv> {
+const NO_CONTROLS: DesktopControls = { beat: () => {}, shutdown: () => {} };
+
+export function createApp(
+  container: Container,
+  desktopControls: DesktopControls = NO_CONTROLS,
+): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   // Primero, para registrar también lo que rechaza el perímetro.
@@ -67,10 +75,15 @@ export function createApp(container: Container): Hono<AppEnv> {
 
   // --- Salud (también no-cache: ningún endpoint del API es cacheable) ---
   app.get('/api/health', (c) =>
-    c.json({ status: 'ok', app: 'SecretVault' }, 200, { 'Cache-Control': 'no-store' }),
+    jsonResponse<HealthDto>(c, {
+      status: 'ok',
+      app: 'SecretVault',
+      desktop: container.config.desktop,
+    }),
   );
 
   // --- API ---
+  if (container.config.desktop) app.route('/api/app', appRoutes(desktopControls));
   app.route('/api/vault', vaultRoutes(container));
   app.route('/api/projects', projectRoutes(container));
   app.route('/api/environments', environmentRoutes(container));

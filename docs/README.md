@@ -6,6 +6,7 @@ Mapa del proyecto. Cada tema tiene un único documento: se actualiza el existent
 
 | Documento                          | Responde a                                                       |
 | ---------------------------------- | ---------------------------------------------------------------- |
+| [HANDOFF.md](HANDOFF.md)           | ¿En qué punto está todo hoy y qué toca ahora?                    |
 | [FEATURES.md](FEATURES.md)         | ¿Qué hace el producto y en qué estado está cada funcionalidad?   |
 | [ISSUES.md](ISSUES.md)             | ¿Qué bugs, riesgos y deuda hemos encontrado y cómo se previenen? |
 | [TODO.md](TODO.md)                 | ¿Qué sigue? Backlog priorizado                                   |
@@ -19,12 +20,14 @@ Mapa del proyecto. Cada tema tiene un único documento: se actualiza el existent
 | [adr/](adr/README.md)              | Decisiones difíciles de revertir y sus alternativas           |
 | [SECURITY.md](SECURITY.md)         | Modelo de amenazas y controles (OWASP)                        |
 | [TESTING.md](TESTING.md)           | Estrategia de pruebas por capa                                |
-| [context.md](context.md)           | Traspaso: diseño criptográfico, datos y decisiones de fondo   |
+| [context.md](context.md)           | Referencia de diseño: criptografía, datos y decisiones        |
 
 ## Cómo trabajamos
 
 | Documento                          | Contenido                                                                                                                 |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)             | Agentes, ficha, autonomía y primer mensaje de cada chat                                                                   |
+| [plans/](plans/README.md)          | Planes por aprobar o aprobados                                                                                            |
 | [GIT_WORKFLOW.md](GIT_WORKFLOW.md) | Git Flow, commits, PRs y releases                                                                                         |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Herramientas y MCPs necesarios                                                                                            |
 | [MAC.md](MAC.md)                   | Instalar, actualizar y compilar SecretVault en un Mac                                                                     |

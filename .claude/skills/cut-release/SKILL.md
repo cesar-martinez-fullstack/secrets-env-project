@@ -1,10 +1,11 @@
 ---
 name: cut-release
-description: Corta un release con Git Flow - calcula la versión desde los Conventional Commits, escribe el CHANGELOG (inglés, Keep a Changelog), sube la versión, abre la rama release/X.Y.Z y prepara el tag. Solo cuando el usuario pida un release; siempre con confirmación antes de tagear o hacer push.
+description: Corta un release con Git Flow - calcula la versión desde los Conventional Commits, escribe el CHANGELOG (inglés, Keep a Changelog), sube la versión, abre la rama release/X.Y.Z y prepara el tag. Solo cuando el usuario pida un release; siempre con confirmación antes de crear o subir el tag.
 ---
 
 Todo Git/GitHub se ejecuta **vía WSL** (ver `.claude/rules/git-workflow.md`). Sin atribución de IA en
-ningún mensaje. Nada se commitea, tagea ni se publica sin confirmación explícita del usuario.
+ningún mensaje. Pedir el release autoriza preparar la rama, commitear, subirla y abrir el PR. Fusionar, tagear y
+publicar necesitan confirmación explícita del usuario.
 
 ## Regla de bump (SemVer)
 
@@ -31,9 +32,9 @@ Un commit sin prefijo reconocible = commitlint se saltó: avisar, no adivinar.
      `### Changed` ← `refactor`/`perf` visibles o cambios incompatibles · `### Removed`/`Deprecated`.
    - Omitir `chore/docs/test/style/ci/build` salvo petición expresa.
    - Cada línea describe el efecto para quien usa la app, en lenguaje llano; sin nombres de clases.
-4. **Presentar** versión, motivo del bump (qué commit lo forzó) y borrador completo. **Esperar
-   confirmación.**
-5. **Aplicar** (tras confirmar):
+4. **Mostrar** versión, motivo del bump (qué commit lo forzó) y borrador en la descripción del PR y en el informe;
+   la persona los revisa antes de fusionar.
+5. **Aplicar:**
    ```bash
    git switch develop && git pull
    git switch -c release/X.Y.Z

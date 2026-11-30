@@ -5,7 +5,7 @@ Referencia completa: [docs/GIT_WORKFLOW.md](../../docs/GIT_WORKFLOW.md).
 ## Ejecutar Git a través de WSL
 
 ```bash
-wsl.exe bash -lc 'cd /mnt/c/Users/alienware/Desktop/secretos_project && git status'
+wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/secretos_project && git status'
 ```
 
 - Credenciales de GitHub (`gh auth`) y push: **solo en WSL**.
@@ -33,7 +33,8 @@ Nombres en minúsculas y kebab-case. El hook `pre-push` valida el patrón.
 - Cuerpo opcional y corto (≤3 líneas de ≤72 columnas): el _porqué_, no el _qué_.
 - Scopes habituales: `shared` `core` `crypto` `database` `api` `web` `docker` `deps` `release`.
 - Un cambio lógico por commit. Sin emojis. **Sin trailers de coautoría ni atribución de IA.**
-- Nunca `--no-verify`. Plan de commits → confirmación del usuario → recién entonces `git commit`.
+- Nunca `--no-verify`. Con un plan aprobado o un arreglo pedido, commit, push y PR no requieren otra
+  confirmación (ver [docs/AGENTS.md](../../docs/AGENTS.md#autonomía)).
 
 ## Releases (skill `cut-release`)
 
@@ -42,4 +43,5 @@ Nombres en minúsculas y kebab-case. El hook `pre-push` valida el patrón.
 3. PR a `main` → tag anotado `vX.Y.Z` **sobre `main`** → merge de `main` de vuelta a `develop`.
 4. El push del tag dispara `.github/workflows/release.yml` (GitHub Release, binarios, imagen en GHCR).
 
-Nunca tagear ni hacer push sin confirmación explícita del usuario.
+Los PR a `develop` se fusionan con el CI en verde (ver [docs/AGENTS.md](../../docs/AGENTS.md#autonomía)). Nunca
+fusionar a `main`, publicar ni crear o subir tags sin confirmación explícita del usuario.

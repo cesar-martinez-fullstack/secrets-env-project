@@ -6,6 +6,7 @@ export function makeTestConfig(rootDir: string, overrides: Partial<ApiConfig> = 
   return {
     ...loadConfig({}),
     port: 0,
+    desktop: false,
     dataDir: join(rootDir, 'data'),
     publicDir: join(rootDir, 'public'),
     iterations: 100_000,

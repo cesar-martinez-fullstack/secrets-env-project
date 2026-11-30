@@ -123,6 +123,7 @@ export const ICONS = {
     '<circle cx="16" cy="16" r="1"/>',
     '<circle cx="12" cy="12" r="1"/>',
   ],
+  power: ['<path d="M12 2v10"/>', '<path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>'],
   'log-out': [
     '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
     '<path d="m16 17 5-5-5-5"/>',

@@ -4,7 +4,7 @@ import type { AppEnv } from '../middleware/auth';
 import type { Logger, LogFields } from './logger';
 
 // Consultas automáticas y frecuentes: solo interesan al depurar.
-const ROUTINE_ROUTES = new Set(['/api/health', '/api/vault/status']);
+const ROUTINE_ROUTES = new Set(['/api/health', '/api/vault/status', '/api/app/presence']);
 const REFUSED = new Set([401, 403, 429]);
 
 /** Patrón registrado (`/api/secrets/:id`), nunca la dirección literal ni la búsqueda. */

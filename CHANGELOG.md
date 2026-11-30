@@ -11,6 +11,33 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+On Windows, SecretVault now runs without a terminal window. Upgrading from 0.6.0 needs no data migration. As
+with any update, download a backup first, and read the upgrade note under **Changed**.
+
+### Added
+
+- A «Apagar SecretVault» button in the Windows executable, on the unlock screen and in the top bar. It works
+  with the vault locked.
+- The Windows executable shuts itself down a few minutes after you close the last tab. Reloading does not.
+
+### Changed
+
+- The Windows executable now opens without a terminal window and opens your browser. Opening it again opens
+  another tab instead of a second copy. If it cannot start, a message box explains why, and its log is in
+  `logs/secretvault.log` next to the executable.
+- **Upgrade note for Windows:** the executable now reads `.env`, `data/` and `public/` from its own folder, even
+  when it is started from somewhere else. If you start it with a script that sets variables such as `PORT` or
+  `SV_DATA_DIR` and you want to open the executable directly, put them in a `.env` file next to it or in the
+  parent folder; a `.env` further up, or in the folder it is launched from, is no longer read. Docker, Mac,
+  Linux and running from source behave as before.
+
+### Security
+
+- The Windows executable no longer auto-loads files from the folder it is started from. A `bunfig.toml` there
+  could run code inside the app. Mac and Linux packages still load it: start them from their own folder.
+
 ## [0.6.0] - 2026-11-30
 
 Upgrading from 0.5.0 needs no data migration. As with any update, download a backup first.
@@ -211,7 +238,8 @@ First public release.
   (`synchronous=FULL`) and secure deletion.
 - Container runs as a non-root user from pinned base images.
 
-[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.2.0...v0.4.0

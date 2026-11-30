@@ -63,7 +63,8 @@ git push -u origin feature/export-strategy
 6. The tag triggers the release workflow (GitHub Release, binaries, container image).
 
 The `cut-release` skill (`.claude/skills/cut-release`) automates the version calculation and
-changelog draft. Nothing is tagged or pushed without explicit confirmation.
+changelog draft. The release branch and its PR need no further confirmation; nothing is merged, tagged or
+published without explicit confirmation.
 
 ## Hotfix
 
