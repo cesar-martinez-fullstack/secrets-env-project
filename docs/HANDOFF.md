@@ -16,8 +16,8 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Lo siguiente, en orden
 
-No hay tareas aprobadas pendientes. El 2026-11-30 se instaló la 0.7.0 publicada, con una bóveda nueva sin
-crear (ver Carpetas).
+No hay tareas aprobadas pendientes. El 2026-11-30 se instaló la 0.7.0 publicada, para empezar con una
+bóveda nueva (ver Carpetas).
 
 ## Pendientes sin planificar
 
@@ -61,14 +61,14 @@ entradas antiguas de deuda pueden estar atrasados).
 
 Rutas relativas al Escritorio del equipo (Windows).
 
-| Carpeta                                  | Qué es                                                                                                                                                                                 |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `secretos_project`                       | **Aquí se trabaja**: todos los chats, en el código actual                                                                                                                              |
-| `SecretVault`                            | **Aplicación de uso diario**, puerto 3410, con acceso directo en el Escritorio. `datos/` es la bóveda real. Al actualizar solo se reemplaza `app/`; el `.env` está en la carpeta padre |
-| `v0.5.0`                                 | Instalación anterior, sustituida. No abrirla ni borrarla sin que la persona lo pida                                                                                                    |
-| `prueba-secretos/mejoras`                | Pruebas con lo que hay en `develop`, `localhost:3420`                                                                                                                                  |
-| `prueba-secretos/correcciones`, `v0.4.0` | Pruebas antiguas (puertos 3400 a 3403)                                                                                                                                                 |
-| `sv-work`                                | Segundo worktree que ya **no se usa**. No trabajar en él                                                                                                                               |
+| Carpeta            | Qué es                                                                                                                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secretos_project` | **Aquí se trabaja**: todos los chats, en el código actual                                                                                                                              |
+| `SecretVault`      | **Aplicación de uso diario**, puerto 3410, con acceso directo en el Escritorio. `datos/` es la bóveda real. Al actualizar solo se reemplaza `app/`; el `.env` está en la carpeta padre |
+
+El 2026-11-30 la persona pidió dejar solo la última versión. Las instalaciones anteriores y de prueba (`v0.5.0`,
+`v0.4.0`, `correcciones`, `mejoras`), la carpeta `prueba-secretos` y el worktree `sv-work` se enviaron a la
+Papelera. Los elementos de Docker no se revisaron porque Docker estaba apagado.
 
 - En `secretos_project` hay un `data/` local de la primera época y `docs/local/` con archivos privados. Git los
   ignora. **No leerlos ni borrarlos.** Ojo: `bun run dev` usa ese `data/` y la versión actual **migraría** lo que

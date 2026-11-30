@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Modal base: teleport, overlay con blur, cierre por Escape y clic externo,
+ * Modal base: teleport, overlay con blur, cierre por Escape o su botón,
  * transición suave y bloqueo de scroll del body.
  */
 import { onBeforeUnmount, watch } from 'vue';
@@ -12,7 +12,7 @@ const props = withDefaults(
     open: boolean;
     title: string;
     maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
-    /** `false` = no se cierra con Escape, clic externo ni botón (diálogos que exigen una acción). */
+    /** `false` = no se cierra con Escape ni con botón (diálogos que exigen una acción). */
     dismissible?: boolean;
   }>(),
   { maxWidth: 'md', dismissible: true },
@@ -60,10 +60,10 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <Transition name="modal">
+      <!-- El fondo no cierra: arrastrar para seleccionar y soltar fuera cuenta como clic en él. -->
       <div
         v-if="open"
         class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-zinc-950/45 p-4 backdrop-blur-sm"
-        @click.self="requestClose"
       >
         <div
           class="card w-full p-6 shadow-xl sm:my-auto"

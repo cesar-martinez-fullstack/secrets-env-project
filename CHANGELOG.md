@@ -11,6 +11,11 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows no longer close when you select text with the mouse and release outside them. Clicking outside does
+  not close them either: use the close or cancel button, or Escape.
+
 ## [0.7.0] - 2026-11-30
 
 On Windows, SecretVault now runs without a terminal window. Upgrading from 0.6.0 needs no data migration. As
