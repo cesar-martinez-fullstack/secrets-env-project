@@ -5,28 +5,23 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Estado
 
-| Tema             | Situación                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| Última versión   | **0.5.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                          |
-| Siguiente        | **0.6.0** preparada en el PR #86 (`release/0.6.0` → `main`), **sin fusionar ni etiquetar** |
-| `develop`        | Contiene las mejoras F-161 a F-167, aún sin publicar                                       |
-| Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                     |
-| Pruebas          | En `develop`: 848 pasan, 104 de seguridad; lint sin errores y 26 avisos                    |
-| Decisiones       | ADR-0001 a ADR-0015 en [adr/](adr/README.md)                                               |
+| Tema             | Situación                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Última versión   | **0.6.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                         |
+| Verificación     | Paquete de Windows publicado: instalación nueva y actualización desde la 0.5.0, correctas |
+| `develop`        | Al día con `main`                                                                         |
+| Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                    |
+| Pruebas          | 848 pasan, 104 de seguridad; lint sin errores y 26 avisos                                 |
+| Decisiones       | ADR-0001 a ADR-0015 en [adr/](adr/README.md)                                              |
 
 ## Lo siguiente, en orden
 
-1. **Publicar la 0.6.0**, cuando la persona la pida: fusionar el PR #86 y, después: tag anotado
-   `v0.6.0` sobre `main`, comprobar el workflow `Release`, descargar el paquete de Windows publicado, verificar su
-   suma, probar una instalación nueva y **la actualización desde la 0.5.0 publicada** con datos de prueba, y abrir
-   el PR que devuelve `main` a `develop` (rama `chore/merge-release-0.6.0`). El `CHANGELOG` fecha la 0.6.0 el
-   2026-11-30.
-2. **Actualizar la aplicación de uso diario** (ver Carpetas). Solo se reemplaza `app/`. Antes, la persona confirma
-   que descargó una copia de seguridad (si ya tiene bóveda), que la guardó fuera de esa carpeta y que cerró la
-   aplicación. No se lee ni se toca `datos/`.
-3. **F-160, ocultar la terminal.** Pendiente de plan y de decisión. Recomendación: apagado automático poco después
-   de cerrar la última pestaña (sin apagarse al recargar) y un botón «Apagar SecretVault». Hay que prever cómo se
-   muestran los errores de arranque y verificar si el ejecutable de Windows puede ocultar la consola compilando en
+1. **Actualizar la aplicación de uso diario** a la 0.6.0, cuando la persona lo pida (ver Carpetas). Solo se
+   reemplaza `app/` con el paquete publicado. Antes, la persona confirma que descargó una copia de seguridad (si ya
+   tiene bóveda), que la guardó fuera de esa carpeta y que cerró la aplicación. No se lee ni se toca `datos/`.
+2. **F-160, ocultar la terminal.** La ficha se envió a `secrets_planning` el 2026-11-30; falta el plan y su
+   aprobación. El apagado automático al cerrar la última pestaña y el botón «Apagar SecretVault» son una
+   recomendación **no aprobada**. Falta verificar si el ejecutable de Windows puede ocultar la consola compilando en
    Linux, como hace el release. Hoy **cerrar el navegador no cierra la aplicación**.
 
 ## Pendientes sin planificar
