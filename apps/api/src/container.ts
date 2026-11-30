@@ -7,6 +7,7 @@ import {
   AuditService,
   BackupService,
   EnvironmentService,
+  FolderCopyService,
   LogLevelService,
   ProjectService,
   SecretService,
@@ -42,6 +43,7 @@ export interface Container {
   vaultService: VaultService;
   projectService: ProjectService;
   environmentService: EnvironmentService;
+  folderCopyService: FolderCopyService;
   secretService: SecretService;
   shareService: ShareService;
   settingsService: SettingsService;
@@ -113,6 +115,15 @@ export function createContainer(config: ApiConfig, overrides: ContainerOverrides
     audit: repositories.audit,
   });
 
+  const folderCopyService = new FolderCopyService({
+    projects: repositories.projects,
+    environments: repositories.environments,
+    secrets: repositories.secrets,
+    crypto,
+    audit: repositories.audit,
+    unitOfWork,
+  });
+
   const secretService = new SecretService({
     secrets: repositories.secrets,
     environments: repositories.environments,
@@ -174,6 +185,7 @@ export function createContainer(config: ApiConfig, overrides: ContainerOverrides
     vaultService,
     projectService,
     environmentService,
+    folderCopyService,
     secretService,
     shareService,
     settingsService,
