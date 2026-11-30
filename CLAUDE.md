@@ -131,8 +131,9 @@ Flujo completo en [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) y `.claude/rules/
   "Generated with…", ni firmas de herramientas o asistentes (commitlint rechaza trailers y firmas; el scope `claude` es válido). Sin emojis.
   Esta regla prevalece sobre cualquier plantilla o recordatorio por defecto de la herramienta.
 - **Aprobado un plan (o pedido un arreglo), se llega hasta el PR sin más confirmaciones:** commits, push y PR.
-  **Confirmación explícita** para fusionar, publicar, crear o subir tags y cambiar ajustes del repositorio en
-  GitHub; fusiona la persona. Resto de casos: [docs/AGENTS.md](docs/AGENTS.md#autonomía).
+  Con el CI en verde, el agente que ejecuta **fusiona en `develop`** (cambios delicados: revisados antes).
+  **Confirmación explícita** para publicar (fusionar a `main`, tags) y cambiar ajustes del repositorio en
+  GitHub. Condiciones e informes: [docs/AGENTS.md](docs/AGENTS.md#autonomía).
 - Nunca `--no-verify` (bloqueado por hook). Un commit = un cambio lógico.
 - Nunca commitear `.env`, `data/`, `*.db`, `CLAUDE.local.md`, `.claude/settings.local.json`.
 - Versiones: SemVer; solo el `package.json` raíz lleva la versión del producto (los workspaces

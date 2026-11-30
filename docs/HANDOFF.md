@@ -16,7 +16,7 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Lo siguiente, en orden
 
-1. **Publicar la 0.6.0.** La persona prueba, fusiona el PR #86 y confirma la publicación. Entonces: tag anotado
+1. **Publicar la 0.6.0**, cuando la persona la pida: fusionar el PR #86 y, después: tag anotado
    `v0.6.0` sobre `main`, comprobar el workflow `Release`, descargar el paquete de Windows publicado, verificar su
    suma, probar una instalación nueva y **la actualización desde la 0.5.0 publicada** con datos de prueba, y abrir
    el PR que devuelve `main` a `develop` (rama `chore/merge-release-0.6.0`). El `CHANGELOG` fecha la 0.6.0 el
@@ -64,7 +64,8 @@ entradas antiguas de deuda pueden estar atrasados).
 - Quiere ver las pruebas en un **navegador visible** (Playwright CLI, `--headed`), recorriendo lo que haría una
   persona, con teclado y ratón reales.
 - Anota fallos mientras usa la aplicación y los envía por tandas, a menudo con capturas.
-- Poca supervisión: ver [AGENTS.md](AGENTS.md#autonomía). **Fusiona siempre la persona.**
+- Poca supervisión: ver [AGENTS.md](AGENTS.md#autonomía). Los agentes fusionan en `develop` con el CI en verde;
+  **publicar solo cuando la persona lo pida.**
 
 ## Carpetas
 
