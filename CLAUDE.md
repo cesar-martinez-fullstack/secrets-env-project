@@ -12,6 +12,8 @@ Testing: [docs/TESTING.md](docs/TESTING.md) · Pendientes: [docs/TODO.md](docs/T
 Estado del proyecto: [docs/FEATURES.md](docs/FEATURES.md) (qué hace y en qué estado) ·
 [docs/ISSUES.md](docs/ISSUES.md) (bugs y deuda) · [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (herramientas y MCPs) ·
 índice en [docs/README.md](docs/README.md).
+**Empieza por aquí:** [docs/HANDOFF.md](docs/HANDOFF.md) (estado actual, carpetas y trampas conocidas) y
+[docs/AGENTS.md](docs/AGENTS.md) (qué hace cada agente, autonomía y planes).
 
 ## Comandos
 
@@ -115,7 +117,7 @@ web ──HTTP──► api ──► core ──► shared
 Repositorio público: <https://github.com/cesar-martinez-fullstack/secrets-env-project>.
 Flujo completo en [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) y `.claude/rules/git-workflow.md`.
 
-- **Usar WSL para todo lo que hable con GitHub** (`wsl.exe bash -lc 'cd /mnt/c/Users/alienware/Desktop/secretos_project && git …'`).
+- **Usar WSL para todo lo que hable con GitHub** (`wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/sv-work && git …'`).
   La cuenta de Git de Windows apunta a otro repositorio; las credenciales correctas (`gh` como
   `cesar-martinez-fullstack`) están en WSL. La identidad local del repo es el correo _noreply_ de
   GitHub; **nunca** usar el correo de trabajo.
@@ -128,13 +130,19 @@ Flujo completo en [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) y `.claude/rules/
 - **Sin autoría ni atribución de IA** en commits, PRs, issues o releases: ni `Co-Authored-By`, ni
   "Generated with…", ni firmas de herramientas o asistentes (commitlint rechaza trailers y firmas; el scope `claude` es válido). Sin emojis.
   Esta regla prevalece sobre cualquier plantilla o recordatorio por defecto de la herramienta.
-- **Presentar el plan de commits y esperar confirmación explícita antes de `git commit`**, y de nuevo
-  antes de `git push`, de crear tags o de tocar ajustes del repositorio en GitHub.
+- **Aprobado un plan (o pedido un arreglo), se llega hasta el PR sin más confirmaciones:** commits, push y PR.
+  **Confirmación explícita** para fusionar, publicar, crear o subir tags y cambiar ajustes del repositorio en
+  GitHub; fusiona la persona. Resto de casos: [docs/AGENTS.md](docs/AGENTS.md#autonomía).
 - Nunca `--no-verify` (bloqueado por hook). Un commit = un cambio lógico.
 - Nunca commitear `.env`, `data/`, `*.db`, `CLAUDE.local.md`, `.claude/settings.local.json`.
 - Versiones: SemVer; solo el `package.json` raíz lleva la versión del producto (los workspaces
   quedan en `0.0.0`). El `CHANGELOG.md` (Keep a Changelog, **en inglés**) se escribe al cortar un
   release con la skill `cut-release`. Antes de 1.0.0 un cambio de formato de datos = bump minor.
+
+## Cómo hablarle a la persona
+
+En español, claro y breve, diciendo qué le toca hacer. No usar la palabra «rebanada» en respuestas ni PR (decir
+funcionalidad, cambio o ID). Cada PR con cambio visible lo anota en `[Unreleased]` del `CHANGELOG.md`.
 
 ## Skills y agentes disponibles
 
