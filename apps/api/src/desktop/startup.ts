@@ -31,6 +31,29 @@ async function isSecretVaultRunning(port: number, deps: StartupDeps): Promise<bo
   }
 }
 
+/**
+ * Arranca en modo escritorio. Devuelve `null` si este proceso queda atendiendo, o su código de
+ * salida si no. Comprueba antes si ya hay una instancia: arrancar abre y migra la base, y la
+ * otra puede ser de una versión anterior que la tiene abierta.
+ */
+export async function launchDesktop(
+  port: number,
+  start: () => Promise<unknown>,
+  deps: StartupDeps,
+): Promise<0 | 1 | null> {
+  if (await isSecretVaultRunning(port, deps)) {
+    await deps.openBrowser(appUrl(port));
+    return 0;
+  }
+  try {
+    await start();
+  } catch (error) {
+    return handleStartupFailure(error, port, deps);
+  }
+  await deps.openBrowser(appUrl(port));
+  return null;
+}
+
 /** Atiende un arranque fallido en modo escritorio y devuelve el código de salida del proceso. */
 export async function handleStartupFailure(
   error: unknown,

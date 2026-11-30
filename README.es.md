@@ -84,7 +84,8 @@ para las versiones posteriores a la 0.6.0.
   con abrirla otra vez.
 - **Abrirla dos veces** no la duplica: abre otra pestaña.
 - **Configuración** (puerto, carpeta de datos): en un archivo `.env` junto a `secretvault.exe`; sin él, los datos
-  quedan en `data/` junto al ejecutable. Escribe solo las líneas que quieras cambiar: `.env.example` está pensado
+  quedan en `data/` junto al ejecutable. También vale un `.env` en la carpeta padre; no se leen las de más arriba
+  ni la carpeta desde la que se abre. Escribe solo las líneas que quieras cambiar: `.env.example` está pensado
   para ejecutar desde el código y su `SV_PUBLIC_DIR` impediría arrancar al ejecutable.
 - **Registros:** `logs/secretvault.log`. Si no puede arrancar, una ventana explica el motivo.
 

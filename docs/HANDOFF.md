@@ -11,7 +11,7 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 | Verificación     | Paquete de Windows publicado: instalación nueva y actualización desde la 0.5.0, correctas |
 | `develop`        | Con F-160 (modo escritorio en Windows, ADR-0016) sin publicar                             |
 | Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                    |
-| Pruebas          | 887 pasan, 115 de seguridad; lint sin errores y 26 avisos                                 |
+| Pruebas          | 894 pasan, 115 de seguridad; lint sin errores y 26 avisos                                 |
 | Decisiones       | ADR-0001 a ADR-0016 en [adr/](adr/README.md)                                              |
 
 ## Lo siguiente, en orden
@@ -23,7 +23,7 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 **F-160 (abrir en Windows sin terminal)** está implementado según su [plan](plans/2026-11-30-f160-sin-terminal.md);
 se publicará con la próxima versión. **Al llevar esa versión a la aplicación diaria**, el puerto (3410) y la carpeta
 `datos/` que hoy fija su lanzador `.cmd` deben estar en un `.env` junto al ejecutable (`PORT` y `SV_DATA_DIR` con la
-ruta completa) si se va a abrir con doble clic. Sin eso usaría `data/` y el puerto 3000. No copiar `.env.example`
+ruta completa), o en uno en la carpeta padre, si se va a abrir con doble clic. Sin eso usaría `data/` y el puerto 3000. No copiar `.env.example`
 entero: su `SV_PUBLIC_DIR` impide arrancar.
 
 ## Pendientes sin planificar

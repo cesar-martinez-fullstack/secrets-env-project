@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { insecureExposureWarning, loadConfig, loadDotEnv } from '../src/config';
+import { dotEnvLevels, insecureExposureWarning, loadConfig, loadDotEnv } from '../src/config';
 
 const ENV_KEYS = [
   'PORT',
@@ -278,5 +278,36 @@ describe('desktop mode', () => {
     expect(
       loadConfig({ SV_DESKTOP: 'true' }, { standalone: false, platform: 'linux' }).desktop,
     ).toBe(true);
+  });
+});
+
+describe('.env search in desktop mode', () => {
+  function loadFrom(levelsBelow: number, desktop: boolean): string | undefined {
+    const root = mkdtempSync(join(tmpdir(), 'sv-env-levels-'));
+    const folder = join(root, ...Array.from({ length: levelsBelow }, (_, i) => `level${i}`));
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(root, '.env'), 'SV_FOUND=yes');
+    const previous = process.cwd();
+    const env: Record<string, string | undefined> = {};
+    try {
+      process.chdir(folder);
+      loadDotEnv(env, dotEnvLevels(desktop));
+      return env.SV_FOUND;
+    } finally {
+      process.chdir(previous);
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  it.each([0, 1])('should read the .env %i folders above the executable', (levels) => {
+    expect(loadFrom(levels, true)).toBe('yes');
+  });
+
+  it('should ignore a .env further up, which may belong to another project', () => {
+    expect(loadFrom(2, true)).toBeUndefined();
+  });
+
+  it('should keep searching further up outside desktop mode', () => {
+    expect(loadFrom(3, false)).toBe('yes');
   });
 });

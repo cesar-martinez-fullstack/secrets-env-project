@@ -3,16 +3,17 @@
  * (ejecutable de Windows) o en modo consola.
  */
 import { dirname } from 'node:path';
-import { currentRuntime, isDesktopMode, loadConfig, loadDotEnv } from './config';
+import { currentRuntime, dotEnvLevels, isDesktopMode, loadConfig, loadDotEnv } from './config';
 import { runDesktop } from './desktop/run';
 import { startServer } from './server';
 
 // Un acceso directo puede arrancar en otra carpeta: `.env`, `data/` y `public/` van junto al ejecutable.
 const runtime = currentRuntime();
-if (runtime.standalone && isDesktopMode(Bun.env, runtime)) process.chdir(dirname(process.execPath));
+const desktop = isDesktopMode(Bun.env, runtime);
+if (runtime.standalone && desktop) process.chdir(dirname(process.execPath));
 
 // Carga explícita de .env (multiplataforma; precedencia: entorno real > .env).
-const envFile = loadDotEnv();
+const envFile = loadDotEnv(Bun.env, dotEnvLevels(desktop));
 const config = loadConfig();
 
 if (config.desktop) {

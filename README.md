@@ -86,7 +86,8 @@ These notes apply to versions after 0.6.0.
   tab to sleep has the same effect; just open it again.
 - **Opening it twice** does not start a second copy: it opens another tab.
 - **Settings** such as the port or the data folder go in a `.env` file next to `secretvault.exe`; without it,
-  data lives in `data/` next to the executable. Write only the lines you want to change: `.env.example` is meant
+  data lives in `data/` next to the executable. A `.env` in the parent folder also works; folders further up
+  and the folder it is launched from are ignored. Write only the lines you want to change: `.env.example` is meant
   for running from source and its `SV_PUBLIC_DIR` would stop the executable from starting.
 - **Logs** are in `logs/secretvault.log`. If it cannot start, a message box explains why.
 

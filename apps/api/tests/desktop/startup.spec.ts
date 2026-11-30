@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { handleStartupFailure, type StartupDeps } from '../../src/desktop/startup';
+import { handleStartupFailure, launchDesktop, type StartupDeps } from '../../src/desktop/startup';
 import type { LogFields } from '../../src/logging/logger';
 
 const addressInUse = Object.assign(new Error('Failed to start server'), { code: 'EADDRINUSE' });
@@ -57,5 +57,46 @@ describe('handleStartupFailure', () => {
     expect(JSON.stringify([alerts, logged])).not.toContain('private detail');
     expect(logged[0]?.[0]).toBe('server.start_failed');
     expect(logged[0]?.[1]?.errorName).toBe('TypeError');
+  });
+});
+
+describe('launchDesktop', () => {
+  const running = answer({ status: 'ok', app: 'SecretVault' });
+  const nobody = async () => Promise.reject(new Error('refused'));
+
+  it('should join a running instance without touching the database', async () => {
+    const { deps, opened } = setup(running);
+    let starts = 0;
+
+    const code = await launchDesktop(3500, async () => void starts++, deps);
+
+    expect(code).toBe(0);
+    expect(starts).toBe(0);
+    expect(opened).toEqual(['http://localhost:3500']);
+  });
+
+  it('should start the server and only then open the browser', async () => {
+    const { deps, opened } = setup(nobody);
+    const openedBeforeStart: number[] = [];
+
+    const code = await launchDesktop(
+      3500,
+      async () => void openedBeforeStart.push(opened.length),
+      deps,
+    );
+
+    expect(code).toBeNull();
+    expect(openedBeforeStart).toEqual([0]);
+    expect(opened).toEqual(['http://localhost:3500']);
+  });
+
+  it('should report a server that cannot start', async () => {
+    const { deps, opened, alerts } = setup(nobody);
+
+    const code = await launchDesktop(3500, async () => Promise.reject(addressInUse), deps);
+
+    expect(code).toBe(1);
+    expect(opened).toEqual([]);
+    expect(alerts).toHaveLength(1);
   });
 });

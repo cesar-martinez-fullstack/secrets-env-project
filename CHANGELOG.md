@@ -24,7 +24,8 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
   `logs/secretvault.log` next to the executable.
 - **Upgrade note for Windows:** the executable now reads `.env`, `data/` and `public/` from its own folder, even
   when it is started from somewhere else. If you start it with a script that sets variables such as `PORT` or
-  `SV_DATA_DIR` and you want to open the executable directly, put them in a `.env` file next to it. Docker, Mac,
+  `SV_DATA_DIR` and you want to open the executable directly, put them in a `.env` file next to it or in the
+  parent folder; a `.env` further up, or in the folder it is launched from, is no longer read. Docker, Mac,
   Linux and running from source behave as before.
 
 ## [0.6.0] - 2026-11-30

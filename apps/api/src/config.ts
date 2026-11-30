@@ -18,6 +18,12 @@ import {
 } from '@secretvault/shared';
 
 const MAX_DOTENV_LEVELS = 4;
+// Junto al ejecutable y su carpeta padre: más arriba el `.env` puede ser de otro proyecto.
+const DESKTOP_DOTENV_LEVELS = 2;
+
+export function dotEnvLevels(desktop: boolean): number {
+  return desktop ? DESKTOP_DOTENV_LEVELS : MAX_DOTENV_LEVELS;
+}
 
 /**
  * Carga el primer archivo `.env` encontrado (cwd → raíces superiores) en el entorno
@@ -26,6 +32,7 @@ const MAX_DOTENV_LEVELS = 4;
  */
 export function loadDotEnv(
   currentEnv: Record<string, string | undefined> = Bun.env,
+  maxLevels: number = MAX_DOTENV_LEVELS,
 ): string | null {
   const explicit = currentEnv.SV_ENV_FILE;
   let file: string | null = null;
@@ -35,7 +42,7 @@ export function loadDotEnv(
     if (existsSync(candidate)) file = candidate;
   } else {
     let dir = resolve('.');
-    for (let level = 0; level < MAX_DOTENV_LEVELS && !file; level++) {
+    for (let level = 0; level < maxLevels && !file; level++) {
       const candidate = join(dir, '.env');
       if (existsSync(candidate)) {
         file = candidate;
