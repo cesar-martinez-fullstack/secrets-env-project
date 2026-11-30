@@ -81,6 +81,51 @@ describe('stringifyEnv', () => {
     expect(parseEnvContent(text).entries).toEqual(entries);
   });
 
+  it.each([
+    ['double quotes', 'say "hello"'],
+    ['JSON', '{"user":"a","color":"#fff"}'],
+    ['backslashes next to a trigger character', String.raw`C:\data\app=1`],
+    ['several lines', '-----BEGIN TEST-----\nabc123\n-----END TEST-----'],
+    ['Windows line breaks', 'first\r\nsecond'],
+    ['both kinds of quotes', `it's "quoted"`],
+    ['quotes, backslashes and line breaks', 'a "b"\n' + String.raw`c\nd` + " 'e'"],
+    ['surrounding spaces', '  padded  '],
+    ['surrounding single quotes', "'wrapped'"],
+  ])('should round-trip a value with %s on a single line', (_case, value) => {
+    const text = stringifyEnv([{ name: 'KEY', value }]);
+
+    expect(text.trimEnd().split('\n')).toHaveLength(1);
+    expect(parseEnvContent(text)).toEqual({
+      entries: [{ name: 'KEY', value }],
+      invalidLines: 0,
+      duplicates: 0,
+    });
+  });
+
+  it('should write JSON in single quotes so other dotenv readers keep it literal', () => {
+    const text = stringifyEnv([{ name: 'KEY', value: '{"a":1}' }]);
+
+    expect(text).toBe(`KEY='{"a":1}'\n`);
+  });
+
+  it('should read the escaped quotes written by earlier exports', () => {
+    const result = parseEnvContent(String.raw`KEY="say \"hello\" to C:\\data"`);
+
+    expect(result.entries[0]?.value).toBe(String.raw`say "hello" to C:\data`);
+  });
+
+  it('should keep a double quoted value literal when it has other backslashes', () => {
+    const result = parseEnvContent(String.raw`DIR="C:\Users\name\new"`);
+
+    expect(result.entries[0]?.value).toBe(String.raw`C:\Users\name\new`);
+  });
+
+  it('should keep single quoted values literal', () => {
+    const result = parseEnvContent(String.raw`KEY='a\nb\\c'`);
+
+    expect(result.entries[0]?.value).toBe(String.raw`a\nb\\c`);
+  });
+
   it('should quote values that need it and leave plain ones bare', () => {
     const text = stringifyEnv([
       { name: 'A', value: 'plain' },
