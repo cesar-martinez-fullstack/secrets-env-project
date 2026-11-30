@@ -9,7 +9,6 @@ const props = defineProps<{
   title: string;
   placeholder: string;
   submitText: string;
-  initialName: string;
   maxLength: number;
   save: (name: string) => Promise<void>;
 }>();
@@ -24,7 +23,7 @@ const submitting = ref(false);
 watch(
   () => props.open,
   (isOpen) => {
-    if (isOpen) name.value = props.initialName;
+    if (isOpen) name.value = '';
   },
 );
 

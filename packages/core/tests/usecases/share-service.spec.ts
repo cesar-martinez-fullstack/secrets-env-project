@@ -120,7 +120,7 @@ describe('ShareService', () => {
 
       const [type, message] = audit.record.mock.calls[0] as [string, string];
       expect(type).toBe('share.exported');
-      expect(message).toContain('2 ambiente(s), 1 secreto(s)');
+      expect(message).toContain('2 carpeta(s), 1 secreto(s)');
       expect(message).not.toContain(SECRET_VALUE);
       expect(message).not.toContain(PASSPHRASE);
     });
@@ -195,7 +195,7 @@ describe('ShareService', () => {
       }
       const [type, message] = audit.record.mock.calls[0] as [string, string];
       expect(type).toBe('share.exported');
-      expect(message).toContain('1 ambiente(s), 2 secreto(s)');
+      expect(message).toContain('1 carpeta(s), 2 secreto(s)');
       expect(message).not.toContain('valor-uno');
     });
 
@@ -329,7 +329,7 @@ describe('ShareService', () => {
 
       const [type, message] = audit.record.mock.calls[0] as [string, string];
       expect(type).toBe('share.imported');
-      expect(message).toContain('2 ambiente(s), 1 nuevo(s), 0 actualizado(s), 0 omitido(s)');
+      expect(message).toContain('2 carpeta(s), 1 nuevo(s), 0 actualizado(s), 0 omitido(s)');
       expect(message).not.toContain(SECRET_VALUE);
     });
 

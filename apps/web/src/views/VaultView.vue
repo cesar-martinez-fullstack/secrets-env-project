@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Vista principal: barra superior, sidebar de ambientes y tabla de secretos
- * con todos los modales (CRUD, importar, exportar, confirmaciones).
- */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EnvironmentDto, ProjectDto, SecretDto } from '@secretvault/shared';
@@ -22,12 +18,12 @@ import TopBar from '@/components/layout/TopBar.vue';
 import ProjectSidebar from '@/components/layout/ProjectSidebar.vue';
 import SecretsTable from '@/components/vault/SecretsTable.vue';
 import SecretFormModal from '@/components/vault/SecretFormModal.vue';
+import QuickAddSecret from '@/components/vault/QuickAddSecret.vue';
 import ImportModal from '@/components/vault/ImportModal.vue';
 import ShareExportModal from '@/components/vault/ShareExportModal.vue';
 import ShareImportModal from '@/components/vault/ShareImportModal.vue';
 import type { ShareTarget } from '@/components/vault/share-target';
 import ExportMenu from '@/components/vault/ExportMenu.vue';
-import EnvironmentFormModal from '@/components/vault/EnvironmentFormModal.vue';
 import ProjectFormModal from '@/components/vault/ProjectFormModal.vue';
 import MoveEnvironmentModal from '@/components/vault/MoveEnvironmentModal.vue';
 import SecurityModal from '@/components/vault/SecurityModal.vue';
@@ -73,12 +69,8 @@ const envToMove = ref<EnvironmentDto | null>(null);
 const secretModalOpen = ref(false);
 const secretModalEditing = ref<SecretDto | null>(null);
 
-const envModalOpen = ref(false);
-const envModalEditing = ref<EnvironmentDto | null>(null);
-const envModalProjectId = ref<number | null>(null);
-
+const sidebar = ref<InstanceType<typeof ProjectSidebar> | null>(null);
 const projectModalOpen = ref(false);
-const projectModalEditing = ref<ProjectDto | null>(null);
 
 const importOpen = ref(false);
 const shareTarget = ref<ShareTarget | null>(null);
@@ -158,12 +150,6 @@ function openEditSecret(secret: SecretDto): void {
 }
 
 function openCreateProject(): void {
-  projectModalEditing.value = null;
-  projectModalOpen.value = true;
-}
-
-function openRenameProject(project: ProjectDto): void {
-  projectModalEditing.value = project;
   projectModalOpen.value = true;
 }
 
@@ -193,22 +179,13 @@ function askDeleteProject(project: ProjectDto): void {
   };
 }
 
-function openCreateEnv(project: ProjectDto): void {
-  envModalEditing.value = null;
-  envModalProjectId.value = project.id;
-  envModalOpen.value = true;
-}
-
 function openCreateFirstEnv(): void {
   const first = data.projects[0];
-  if (first) openCreateEnv(first);
+  if (first) sidebar.value?.startNewFolder(first);
+  else openCreateProject();
 }
 
-function openRenameEnv(env: EnvironmentDto): void {
-  envModalEditing.value = env;
-  envModalProjectId.value = env.projectId;
-  envModalOpen.value = true;
-}
+const hasList = computed(() => data.environments.length > 0 || data.isSearching);
 
 function askDeleteEnv(env: EnvironmentDto): void {
   confirmState.value = {
@@ -298,11 +275,9 @@ async function runConfirm(): Promise<void> {
 
     <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
       <ProjectSidebar
+        ref="sidebar"
         @create-project="openCreateProject"
-        @rename-project="openRenameProject"
         @delete-project="askDeleteProject"
-        @create-env="openCreateEnv"
-        @rename-env="openRenameEnv"
         @move-env="(env) => (envToMove = env)"
         @delete-env="askDeleteEnv"
         @share-project="
@@ -346,7 +321,7 @@ async function runConfirm(): Promise<void> {
           <div v-if="!data.isSearching" class="flex items-center gap-2">
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               :disabled="data.activeEnvId === null"
               data-tour="import"
               @click="importOpen = true"
@@ -367,8 +342,13 @@ async function runConfirm(): Promise<void> {
           </div>
         </div>
 
-        <!-- Lista de secretos -->
-        <div ref="listCard" class="card mx-4 mb-10 scroll-mt-20 sm:mx-6">
+        <QuickAddSecret
+          v-if="data.activeEnvId !== null && !data.isSearching"
+          :key="data.activeEnvId"
+          :environment-id="data.activeEnvId"
+        />
+
+        <div v-if="hasList" ref="listCard" class="card mx-4 mb-10 scroll-mt-20 sm:mx-6">
           <div
             v-if="data.isSearching && data.secrets.length > 0"
             class="border-b border-zinc-100 px-4 py-2 text-xs text-zinc-400 dark:border-zinc-800"
@@ -405,7 +385,6 @@ async function runConfirm(): Promise<void> {
           />
         </div>
 
-        <!-- Sin ambientes -->
         <div
           v-if="data.environments.length === 0 && !data.loadingEnvs"
           class="card mx-4 mb-10 sm:mx-6"
@@ -443,18 +422,8 @@ async function runConfirm(): Promise<void> {
     <ShareImportModal :open="shareImportOpen" @close="shareImportOpen = false" />
     <SecurityModal :open="securityOpen" @close="securityOpen = false" />
     <SettingsModal :open="settingsOpen" @close="settingsOpen = false" />
-    <ProjectFormModal
-      :open="projectModalOpen"
-      :editing="projectModalEditing"
-      @close="projectModalOpen = false"
-    />
+    <ProjectFormModal :open="projectModalOpen" @close="projectModalOpen = false" />
     <MoveEnvironmentModal :environment="envToMove" @close="envToMove = null" />
-    <EnvironmentFormModal
-      :open="envModalOpen"
-      :editing="envModalEditing"
-      :project-id="envModalProjectId"
-      @close="envModalOpen = false"
-    />
 
     <TourOverlay />
 

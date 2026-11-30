@@ -189,7 +189,7 @@ describe('EnvironmentService', () => {
       expect(moved.projectId).toBe(2);
       expect(audit.record).toHaveBeenCalledWith(
         'env.moved',
-        'Ambiente «Local» movido del proyecto «General» al proyecto «Tienda».',
+        'Carpeta «Local» movida del proyecto «General» al proyecto «Tienda».',
       );
     });
 

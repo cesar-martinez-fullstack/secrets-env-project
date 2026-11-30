@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import type { ProjectDto } from '@secretvault/shared';
+import { MAX_PROJECT_NAME_LENGTH } from '@secretvault/shared';
 import { useI18n } from '@/i18n/use-i18n';
 import { useDataStore } from '@/stores/data';
 import { useToastStore } from '@/stores/toast';
 import NameFormModal from '@/components/ui/NameFormModal.vue';
 
-const props = defineProps<{
-  open: boolean;
-  editing: ProjectDto | null;
-}>();
+defineProps<{ open: boolean }>();
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -17,11 +14,6 @@ const toast = useToastStore();
 const { t } = useI18n();
 
 async function save(name: string): Promise<void> {
-  if (props.editing) {
-    await data.renameProject(props.editing.id, name);
-    toast.push('success', t('projectForm.renamedTitle'), t('projectForm.renamedBody', { name }));
-    return;
-  }
   await data.addProject(name);
   toast.push('success', t('projectForm.createdTitle'), t('projectForm.createdBody', { name }));
 }
@@ -30,11 +22,10 @@ async function save(name: string): Promise<void> {
 <template>
   <NameFormModal
     :open="open"
-    :title="editing ? t('projectForm.rename') : t('projectForm.new')"
+    :title="t('projectForm.new')"
     :placeholder="t('projectForm.placeholder')"
-    :submit-text="editing ? t('common.save') : t('projectForm.create')"
-    :initial-name="editing?.name ?? ''"
-    :max-length="40"
+    :submit-text="t('projectForm.create')"
+    :max-length="MAX_PROJECT_NAME_LENGTH"
     :save="save"
     @close="emit('close')"
   />

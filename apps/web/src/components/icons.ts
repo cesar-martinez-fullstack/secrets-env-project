@@ -80,6 +80,16 @@ export const ICONS = {
     '<circle cx="9" cy="9" r="2"/>',
     '<path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   ],
+  duplicate: [
+    '<rect x="9" y="9" width="12" height="12" rx="2"/>',
+    '<path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/>',
+    '<path d="M15 12v6"/>',
+    '<path d="M12 15h6"/>',
+  ],
+  clipboard: [
+    '<rect x="8" y="2" width="8" height="4" rx="1"/>',
+    '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  ],
   upload: [
     '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
     '<path d="m17 8-5-5-5 5"/>',

@@ -396,7 +396,7 @@ describe('SecretService', () => {
       expect(result.entries.map((entry) => entry.name)).toEqual(['BETA', 'ALFA']);
       expect(audit.record).toHaveBeenCalledWith(
         'secret.exported',
-        expect.stringContaining('2 secreto(s) seleccionados del ambiente «Local» (formato csv)'),
+        expect.stringContaining('2 secreto(s) seleccionados de la carpeta «Local» (formato csv)'),
       );
     });
 

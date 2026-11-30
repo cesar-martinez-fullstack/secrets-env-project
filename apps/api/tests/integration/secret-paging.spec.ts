@@ -1,3 +1,4 @@
+import { addFirstFolder } from '../helpers/first-folder';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -35,6 +36,7 @@ beforeAll(async () => {
   app = createApp(container);
   const res = await request('POST', '/api/vault/setup', { masterPassword: randomUUID() });
   session = /sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '';
+  await addFirstFolder(app, res);
   const entries = Array.from({ length: 7 }, (_, i) => ({ name: `VAR_${i}`, value: `v${i}` }));
   await request('POST', '/api/secrets/import', { environmentId: 1, entries, overwrite: false });
 });

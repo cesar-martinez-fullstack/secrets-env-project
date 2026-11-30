@@ -149,6 +149,12 @@ export interface MoveEnvironmentRequestDto {
   projectId: number;
 }
 
+export interface CopyEnvironmentRequestDto {
+  /** Proyecto de destino; puede ser el mismo, para duplicar. */
+  projectId: number;
+  name: string;
+}
+
 export interface RenameEnvironmentRequestDto {
   name: string;
 }

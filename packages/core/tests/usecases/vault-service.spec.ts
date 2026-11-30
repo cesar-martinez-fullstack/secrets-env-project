@@ -168,7 +168,7 @@ describe('VaultService', () => {
         crypto.service.decrypt(session.key, stored!.verifier, AAD_VERIFIER),
       ).resolves.toBe(VERIFIER_PLAINTEXT);
       expect(projects.findByName).toHaveBeenCalledWith('General');
-      expect(envs.create).toHaveBeenCalledWith(1, 'Local');
+      expect(envs.create).not.toHaveBeenCalled();
       expect(audit.record).toHaveBeenCalledWith('vault.setup', expect.any(String));
       expect(sessions.create).toHaveBeenCalledWith(session.key, {
         idleMinutes: 15,
@@ -199,22 +199,22 @@ describe('VaultService', () => {
       expect(persisted).not.toContain(recoveryKey);
     });
 
-    it('should create the default project when it does not exist yet', async () => {
+    it('should create only the default project, without any folder', async () => {
       projects.findByName.mockResolvedValue(null);
       projects.create.mockResolvedValue({ id: 5, name: 'General' });
 
       await service.setup(PASSWORD);
 
       expect(projects.create).toHaveBeenCalledWith('General');
-      expect(envs.create).toHaveBeenCalledWith(5, 'Local');
+      expect(envs.create).not.toHaveBeenCalled();
     });
 
-    it('should not create the default environment if one already exists', async () => {
-      envs.list.mockResolvedValue([
-        { id: 1, name: 'QA', createdAt: new Date(), updatedAt: new Date() },
-      ]);
+    it('should reuse the default project when it already exists', async () => {
+      projects.findByName.mockResolvedValue({ id: 1, name: 'General' });
+
       await service.setup(PASSWORD);
-      expect(envs.create).not.toHaveBeenCalled();
+
+      expect(projects.create).not.toHaveBeenCalled();
     });
   });
 

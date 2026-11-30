@@ -113,7 +113,7 @@ export class SecretService {
 
     await this.deps.audit.record(
       'secret.revealed',
-      `Secreto «${secret.name}» revelado (ambiente: ${secret.environmentName}).`,
+      `Secreto «${secret.name}» revelado (carpeta: ${secret.environmentName}).`,
     );
 
     return {
@@ -152,7 +152,7 @@ export class SecretService {
     });
     await this.deps.audit.record(
       'secret.created',
-      `Secreto «${name}» creado en el ambiente «${env.name}».`,
+      `Secreto «${name}» creado en la carpeta «${env.name}».`,
     );
 
     const full = await this.deps.secrets.findById(created.id);
@@ -185,7 +185,7 @@ export class SecretService {
 
     await this.deps.audit.record(
       'secret.updated',
-      `Secreto «${secret.name}» actualizado (ambiente: ${secret.environmentName})${renamed ? ` → renombrado a «${newName}»` : ''}.`,
+      `Secreto «${secret.name}» actualizado (carpeta: ${secret.environmentName})${renamed ? ` → renombrado a «${newName}»` : ''}.`,
     );
 
     const updated = await this.deps.secrets.findById(id);
@@ -199,7 +199,7 @@ export class SecretService {
     await this.deps.secrets.delete(id);
     await this.deps.audit.record(
       'secret.deleted',
-      `Secreto «${secret.name}» eliminado del ambiente «${secret.environmentName}».`,
+      `Secreto «${secret.name}» eliminado de la carpeta «${secret.environmentName}».`,
     );
   }
 
@@ -214,7 +214,7 @@ export class SecretService {
       const isPermutation = ids.length === known.size && new Set(ids).size === ids.length;
       if (!isPermutation || !ids.every((id) => known.has(id))) {
         throw new ValidationFailedError([
-          { field: 'ids', message: 'Debe incluir exactamente los secretos del ambiente.' },
+          { field: 'ids', message: 'Debe incluir exactamente los secretos de la carpeta.' },
         ]);
       }
       await this.deps.secrets.setPositions(environmentId, ids);
@@ -307,7 +307,7 @@ export class SecretService {
 
     await this.deps.audit.record(
       'secret.exported',
-      `Exportación de ${entries.length} secreto(s) del ambiente «${env.name}» (formato ${format}).`,
+      `Exportación de ${entries.length} secreto(s) de la carpeta «${env.name}» (formato ${format}).`,
     );
     return { entries, environmentName: env.name };
   }
@@ -321,7 +321,7 @@ export class SecretService {
     const records = await this.loadByIds(ids);
     if (new Set(records.map((record) => record.environmentId)).size !== 1) {
       throw new ValidationFailedError([
-        { field: 'ids', message: 'Los secretos deben ser de un mismo ambiente.' },
+        { field: 'ids', message: 'Los secretos deben ser de una misma carpeta.' },
       ]);
     }
     const entries = await this.decryptEntries(key, records);
@@ -329,7 +329,7 @@ export class SecretService {
 
     await this.deps.audit.record(
       'secret.exported',
-      `Exportación de ${entries.length} secreto(s) seleccionados del ambiente «${environmentName}» (formato ${format}).`,
+      `Exportación de ${entries.length} secreto(s) seleccionados de la carpeta «${environmentName}» (formato ${format}).`,
     );
     return { entries, environmentName: `${environmentName} (selección)` };
   }

@@ -11,6 +11,26 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+Upgrading from 0.5.0 needs no data migration. As with any update, download a backup first.
+
+### Added
+
+- Create secrets without opening a window: type the key and the value above the list and press Enter or
+  «Crear». The cursor goes back to the key, ready for the next one. The «Nuevo» button is still there.
+- Drag a folder onto another project to move it, or hold Ctrl (Option on a Mac) to copy it.
+- Copy and paste folders with Ctrl+C and Ctrl+V, or right-click a folder or project for a menu with copy, paste,
+  duplicate and the other actions. A copy never replaces a folder: if the name is taken it gets "(copy)".
+
+### Changed
+
+- What the app called "environments" are now **folders**, in the interface, in messages and in the header of
+  exported files. No names such as Local or Production are suggested: name them however you like.
+- A new vault starts with no folders; the "Local" one is no longer created. Existing vaults are not changed.
+- Folders are created and renamed right in the sidebar, as in VS Code: a field appears in place, Enter saves and
+  Escape cancels. Press F2 on a folder or a project to rename it; the pencil icon still works.
+
 ## [0.5.0] - 2026-11-29
 
 Upgrading from 0.4.0 needs no data migration. As with any update, download a backup first.
@@ -191,7 +211,8 @@ First public release.
   (`synchronous=FULL`) and secure deletion.
 - Container runs as a non-root user from pinned base images.
 
-[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.2.0...v0.4.0
 [0.2.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/releases/tag/v0.2.0

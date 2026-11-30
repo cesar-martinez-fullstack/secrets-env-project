@@ -71,7 +71,7 @@ describe('PDF export', () => {
     const text = Buffer.from(pdf).toString('latin1');
     expect(text).toContain('DATABASE_URL');
     expect(text).toContain('postgres://admin:S3cr3t@localhost:5432/app');
-    expect(text).toContain('Ambiente: Local');
+    expect(text).toContain('Carpeta: Local');
     expect(text).toContain('ADVERTENCIA');
   });
 
@@ -237,7 +237,7 @@ describe('export formatters', () => {
 
   it('should warn about plaintext in the .env header', () => {
     const text = EXPORT_FORMATTERS.env.build(INPUT) as string;
-    expect(text).toContain('Ambiente: Local');
+    expect(text).toContain('Carpeta: Local');
     expect(text).toContain('ADVERTENCIA');
     expect(text).toContain('DATABASE_URL=');
   });
@@ -253,7 +253,7 @@ describe('exportFilename', () => {
   });
 
   it('should fall back to a generic name when nothing usable remains', () => {
-    expect(exportFilename('***', generatedAt, 'env')).toBe('secretvault-ambiente-2026-01-15.env');
+    expect(exportFilename('***', generatedAt, 'env')).toBe('secretvault-carpeta-2026-01-15.env');
   });
 
   it('should use the Postman environment extension', () => {

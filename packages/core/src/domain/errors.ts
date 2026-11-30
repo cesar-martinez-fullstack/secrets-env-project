@@ -93,7 +93,7 @@ export class ProjectNotEmptyError extends DomainError {
   constructor(name: string, environmentCount: number) {
     super(
       'PROJECT_NOT_EMPTY',
-      `El proyecto «${name}» tiene ${environmentCount} ambiente(s). Elimínalos o muévelos antes de borrarlo.`,
+      `El proyecto «${name}» tiene ${environmentCount} carpeta(s). Elimínalas o muévelas antes de borrarlo.`,
       409,
     );
   }
@@ -101,19 +101,19 @@ export class ProjectNotEmptyError extends DomainError {
 
 export class EnvironmentNotFoundError extends DomainError {
   constructor(id: number) {
-    super('ENVIRONMENT_NOT_FOUND', `El ambiente #${id} no existe.`, 404);
+    super('ENVIRONMENT_NOT_FOUND', `La carpeta #${id} no existe.`, 404);
   }
 }
 
 export class EnvironmentNameTakenError extends DomainError {
   constructor(name: string) {
-    super('ENVIRONMENT_NAME_TAKEN', `Ya existe un ambiente llamado «${name}».`, 409);
+    super('ENVIRONMENT_NAME_TAKEN', `Ya existe una carpeta llamada «${name}».`, 409);
   }
 }
 
 export class EnvironmentNameRequiredError extends DomainError {
   constructor() {
-    super('ENVIRONMENT_NAME_REQUIRED', 'El nombre del ambiente es obligatorio.', 400);
+    super('ENVIRONMENT_NAME_REQUIRED', 'El nombre de la carpeta es obligatorio.', 400);
   }
 }
 
@@ -125,7 +125,7 @@ export class SecretNotFoundError extends DomainError {
 
 export class SecretNameTakenError extends DomainError {
   constructor(name: string) {
-    super('SECRET_NAME_TAKEN', `Ya existe un secreto llamado «${name}» en este ambiente.`, 409);
+    super('SECRET_NAME_TAKEN', `Ya existe un secreto llamado «${name}» en esta carpeta.`, 409);
   }
 }
 

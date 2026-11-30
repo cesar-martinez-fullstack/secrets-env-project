@@ -1,8 +1,9 @@
 /**
- * Rutas de ambientes: listar (con conteo), crear, renombrar y eliminar.
+ * Rutas de carpetas: listar (con conteo), crear, renombrar, mover, copiar y eliminar.
  */
 import { Hono } from 'hono';
 import type {
+  CopyEnvironmentRequestDto,
   CreateEnvironmentRequestDto,
   EnvironmentDto,
   MoveEnvironmentRequestDto,
@@ -21,7 +22,7 @@ import type { Container } from '../container';
 import type { EnvironmentWithCount } from '@secretvault/core';
 
 export function environmentRoutes(container: Container): Hono<AppEnv> {
-  const { environmentService } = container;
+  const { environmentService, folderCopyService } = container;
   const app = new Hono<AppEnv>();
 
   const toDto = (env: EnvironmentWithCount): EnvironmentDto => ({
@@ -61,6 +62,16 @@ export function environmentRoutes(container: Container): Hono<AppEnv> {
     const body = await readJsonBody<MoveEnvironmentRequestDto>(c);
     const moved = await environmentService.move(id, requireInt(body, 'projectId'));
     return jsonResponse<EnvironmentDto>(c, toDto({ ...moved, secretCount: 0 }));
+  });
+
+  app.post('/:id/copy', async (c) => {
+    const id = parseIdParam(c.req.param('id'));
+    const body = await readJsonBody<CopyEnvironmentRequestDto>(c);
+    const copied = await folderCopyService.copy(c.get('session').key, id, {
+      projectId: requireInt(body, 'projectId'),
+      name: requireString(body, 'name'),
+    });
+    return jsonResponse<EnvironmentDto>(c, toDto(copied), 201);
   });
 
   app.delete('/:id', async (c) => {

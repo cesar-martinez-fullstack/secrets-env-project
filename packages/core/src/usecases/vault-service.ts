@@ -102,7 +102,7 @@ export class VaultService {
     return this.deps.sessions.create(dek, await this.deps.limits.currentLimits());
   }
 
-  /** Primer arranque: crea la DEK, la envuelve (contraseña + recuperación) y el ambiente Local. */
+  /** Primer arranque: crea la DEK y la envuelve con la contraseña y con la clave de recuperación. */
   async setup(masterPassword: string): Promise<Required<VaultAccess>> {
     const issues = validateMasterPassword(masterPassword);
     if (issues.length > 0) throw new WeakMasterPasswordError(issues);
@@ -124,11 +124,8 @@ export class VaultService {
         createdAt: now,
         updatedAt: now,
       });
-      if ((await this.deps.environments.list()).length === 0) {
-        const project =
-          (await this.deps.projects.findByName(DEFAULT_PROJECT_NAME)) ??
-          (await this.deps.projects.create(DEFAULT_PROJECT_NAME));
-        await this.deps.environments.create(project.id, 'Local');
+      if (!(await this.deps.projects.findByName(DEFAULT_PROJECT_NAME))) {
+        await this.deps.projects.create(DEFAULT_PROJECT_NAME);
       }
       await this.deps.audit.record('vault.setup', 'Bóveda inicializada con contraseña maestra.');
     });
