@@ -1,7 +1,7 @@
 import type { table as base } from '../es/table';
 
 export const table: Record<keyof typeof base, string> = {
-  'table.emptyTitle': 'This environment is empty',
+  'table.emptyTitle': 'This folder is empty',
   'table.emptyDescription': 'Create your first environment variable or import a whole .env file.',
   'table.createSecret': 'Create secret',
   'table.imported': 'Imported',

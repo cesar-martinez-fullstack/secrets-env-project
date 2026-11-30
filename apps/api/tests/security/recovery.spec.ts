@@ -13,6 +13,7 @@ import { AAD_VERIFIER, VERIFIER_PLAINTEXT, secretValueAad } from '@secretvault/c
 import { NodeCryptoService } from '@secretvault/crypto';
 import { createApp } from '../../src/app';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
+import { addFirstFolder } from '../helpers/first-folder';
 import { makeTestConfig } from '../helpers/test-config';
 
 const FORMAT = /^([0-9A-Z]{4}-){12}[0-9A-Z]{4}$/;
@@ -72,6 +73,7 @@ describe('la clave de recuperación nunca toca el disco', () => {
     const setup = await call(inst, '/api/vault/setup', { masterPassword: PASSWORD });
     const { recoveryKey } = (await setup.json()) as { recoveryKey: string };
     expect(recoveryKey).toMatch(FORMAT);
+    await addFirstFolder(inst.app, setup);
     await call(
       inst,
       '/api/secrets',
@@ -212,6 +214,7 @@ describe('cambio de contraseña con sesión larga', () => {
   it('should leave existing ciphertexts byte-for-byte untouched (no re-encryption needed)', async () => {
     const setup = await call(inst, '/api/vault/setup', { masterPassword: PASSWORD });
     const cookie = cookieOf(setup);
+    await addFirstFolder(inst.app, setup);
     await call(
       inst,
       '/api/secrets',

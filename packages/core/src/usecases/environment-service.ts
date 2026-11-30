@@ -45,7 +45,7 @@ export class EnvironmentService {
     const created = await this.deps.environments.create(projectId, trimmed);
     await this.deps.audit.record(
       'env.created',
-      `Ambiente «${trimmed}» creado en el proyecto «${project.name}».`,
+      `Carpeta «${trimmed}» creada en el proyecto «${project.name}».`,
     );
     return created;
   }
@@ -62,10 +62,7 @@ export class EnvironmentService {
     if (existing && existing.id !== id) throw new EnvironmentNameTakenError(trimmed);
 
     await this.deps.environments.rename(id, trimmed);
-    await this.deps.audit.record(
-      'env.renamed',
-      `Ambiente «${env.name}» renombrado a «${trimmed}».`,
-    );
+    await this.deps.audit.record('env.renamed', `Carpeta «${env.name}» renombrada a «${trimmed}».`);
     return { ...env, name: trimmed, updatedAt: new Date() };
   }
 
@@ -78,7 +75,7 @@ export class EnvironmentService {
     await this.deps.environments.move(id, projectId);
     await this.deps.audit.record(
       'env.moved',
-      `Ambiente «${env.name}» movido del proyecto «${source?.name}» al proyecto «${target.name}».`,
+      `Carpeta «${env.name}» movida del proyecto «${source?.name}» al proyecto «${target.name}».`,
     );
     return { ...env, projectId, updatedAt: new Date() };
   }
@@ -88,7 +85,7 @@ export class EnvironmentService {
     if (!target) throw new ProjectNotFoundError(projectId);
     if (env.projectId === projectId) {
       throw new ValidationFailedError([
-        { field: 'projectId', message: 'El ambiente ya está en ese proyecto.' },
+        { field: 'projectId', message: 'La carpeta ya está en ese proyecto.' },
       ]);
     }
     const twin = await this.deps.environments.findByName(projectId, env.name);
@@ -104,7 +101,7 @@ export class EnvironmentService {
     await this.deps.environments.delete(id); // ON DELETE CASCADE elimina los secretos
     await this.deps.audit.record(
       'env.deleted',
-      `Ambiente «${env.name}» eliminado junto con ${secrets.length} secreto(s).`,
+      `Carpeta «${env.name}» eliminada junto con ${secrets.length} secreto(s).`,
     );
     return { deletedSecrets: secrets.length };
   }

@@ -19,7 +19,7 @@ export const EXPORT_FORMATTERS = {
     build: ({ environmentName, generatedAt, entries }) =>
       stringifyEnv(entries, {
         header: [
-          `SecretVault — Ambiente: ${environmentName}`,
+          `SecretVault — Carpeta: ${environmentName}`,
           `Generado: ${generatedAt.toISOString()}`,
           'ADVERTENCIA: este archivo contiene secretos en texto claro.',
         ].join('\n'),
@@ -63,5 +63,5 @@ export function exportFilename(
   generatedAt: Date,
   format: ExportFormat,
 ): string {
-  return `secretvault-${fileSlug(environmentName, 'ambiente')}-${generatedAt.toISOString().slice(0, 10)}.${EXPORT_FORMATTERS[format].extension}`;
+  return `secretvault-${fileSlug(environmentName, 'carpeta')}-${generatedAt.toISOString().slice(0, 10)}.${EXPORT_FORMATTERS[format].extension}`;
 }

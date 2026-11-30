@@ -11,6 +11,12 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Changed
+
+- What the app called "environments" are now **folders**, and no names such as Local or Production are suggested:
+  name them however you like.
+- A new vault starts with no folders; the "Local" one is no longer created. Existing vaults are not changed.
+
 ## [0.5.0] - 2026-11-29
 
 Upgrading from 0.4.0 needs no data migration. As with any update, download a backup first.

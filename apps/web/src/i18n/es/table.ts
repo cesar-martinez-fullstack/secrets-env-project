@@ -1,5 +1,5 @@
 export const table = {
-  'table.emptyTitle': 'Este ambiente está vacío',
+  'table.emptyTitle': 'Esta carpeta está vacía',
   'table.emptyDescription':
     'Crea tu primera variable de entorno o importa un archivo .env completo.',
   'table.createSecret': 'Crear secreto',

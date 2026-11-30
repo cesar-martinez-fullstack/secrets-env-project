@@ -2,6 +2,7 @@
  * Suite de seguridad mapeada a OWASP Top 10 (ver docs/SECURITY.md).
  * Cada describe corresponde a una categoría con su ID.
  */
+import { addFirstFolder } from '../helpers/first-folder';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -67,11 +68,12 @@ describe('A02 · Cryptographic Failures', () => {
   afterAll(vault.cleanup);
 
   it('la cookie de sesión es HttpOnly + SameSite=Lax + Path=/', async () => {
-    await vault.app.request('/api/vault/setup', {
+    const setup = await vault.app.request('/api/vault/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ masterPassword: PASSWORD }),
     });
+    await addFirstFolder(vault.app, setup);
     const res = await vault.app.request('/api/vault/unlock', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -124,11 +126,12 @@ describe('A03 · Injection', () => {
   let sessionId: string | null = null;
 
   beforeAll(async () => {
-    await vault.app.request('/api/vault/setup', {
+    const setup = await vault.app.request('/api/vault/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ masterPassword: PASSWORD }),
     });
+    await addFirstFolder(vault.app, setup);
     sessionId = await unlock(vault.app, PASSWORD);
   });
 
@@ -197,11 +200,12 @@ describe('A04 · Insecure Design (fuerza bruta y política de contraseñas)', ()
   afterAll(vault.cleanup);
 
   it('10 intentos de contraseña fallida → el 11º se bloquea con 429 (aunque sea correcta)', async () => {
-    await vault.app.request('/api/vault/setup', {
+    const setup = await vault.app.request('/api/vault/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ masterPassword: PASSWORD }),
     });
+    await addFirstFolder(vault.app, setup);
 
     for (let i = 0; i < 10; i++) {
       const res = await vault.app.request('/api/vault/unlock', {
@@ -274,11 +278,12 @@ describe('A07 · Identification and Authentication Failures', () => {
   afterAll(vault.cleanup);
 
   it('los tokens de sesión son únicos y de alta entropía (43 chars base64url)', async () => {
-    await vault.app.request('/api/vault/setup', {
+    const setup = await vault.app.request('/api/vault/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ masterPassword: PASSWORD }),
     });
+    await addFirstFolder(vault.app, setup);
     const tokens = new Set<string>();
     for (let i = 0; i < 5; i++) {
       const token = await unlock(vault.app, PASSWORD);
@@ -316,11 +321,12 @@ describe('A09 · Security Logging and Monitoring Failures', () => {
   let sessionId: string | null = null;
 
   beforeAll(async () => {
-    await vault.app.request('/api/vault/setup', {
+    const setup = await vault.app.request('/api/vault/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ masterPassword: PASSWORD }),
     });
+    await addFirstFolder(vault.app, setup);
     sessionId = await unlock(vault.app, PASSWORD);
     await createSecret(vault.app, sessionId!, 'AUDITED_KEY', 'valor-auditado');
     await vault.app.request('/api/secrets/1/reveal', {
