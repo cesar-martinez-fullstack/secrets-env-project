@@ -11,6 +11,23 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Added
+
+- A «Apagar SecretVault» button in the Windows executable, on the unlock screen and in the top bar. It works
+  with the vault locked.
+- The Windows executable shuts itself down a few minutes after you close the last tab. Reloading does not.
+
+### Changed
+
+- The Windows executable now opens without a terminal window and opens your browser. Opening it again opens
+  another tab instead of a second copy. If it cannot start, a message box explains why, and its log is in
+  `logs/secretvault.log` next to the executable.
+- **Upgrade note for Windows:** the executable now reads `.env`, `data/` and `public/` from its own folder, even
+  when it is started from somewhere else. If you start it with a script that sets variables such as `PORT` or
+  `SV_DATA_DIR` and you want to open the executable directly, put them in a `.env` file next to it or in the
+  parent folder; a `.env` further up, or in the folder it is launched from, is no longer read. Docker, Mac,
+  Linux and running from source behave as before.
+
 ## [0.6.0] - 2026-11-30
 
 Upgrading from 0.5.0 needs no data migration. As with any update, download a backup first.

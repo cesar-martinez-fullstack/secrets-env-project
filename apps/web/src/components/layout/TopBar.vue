@@ -10,6 +10,8 @@ import { useI18n } from '@/i18n/use-i18n';
 import { useDataStore } from '@/stores/data';
 import { useSettingsStore } from '@/stores/settings';
 import { useThemeStore } from '@/stores/theme';
+import { useDesktopStore } from '@/stores/desktop';
+import { useShutdown } from '@/lib/use-shutdown';
 
 const emit = defineEmits<{
   'create-secret': [];
@@ -21,6 +23,8 @@ const emit = defineEmits<{
 const data = useDataStore();
 const theme = useThemeStore();
 const settings = useSettingsStore();
+const desktop = useDesktopStore();
+const shutdown = useShutdown();
 const { t, localeStore } = useI18n();
 
 const nextLocale = computed(() => (localeStore.locale === 'es' ? 'en' : 'es'));
@@ -127,6 +131,18 @@ const nextLocale = computed(() => (localeStore.locale === 'es' ? 'en' : 'es'));
           @click="emit('lock')"
         >
           <AppIcon name="log-out" />
+        </button>
+
+        <button
+          v-if="desktop.enabled"
+          type="button"
+          class="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400"
+          :title="t('desktop.shutdown')"
+          :aria-label="t('desktop.shutdown')"
+          data-testid="shutdown-app"
+          @click="shutdown"
+        >
+          <AppIcon name="power" />
         </button>
 
         <button

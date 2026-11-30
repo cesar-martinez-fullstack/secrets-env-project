@@ -75,6 +75,22 @@ docker compose up -d --build
 Data lives in the `secretvault-data` Docker volume. Back it up like any other sensitive file.
 `docker compose down` keeps your data; `docker compose down -v` **deletes the vault**.
 
+### Windows executable
+
+Download the `windows-x64` package from the [releases page](https://github.com/cesar-martinez-fullstack/secrets-env-project/releases),
+unzip it and double-click `secretvault.exe`. No terminal window appears: your browser opens SecretVault.
+These notes apply to versions after 0.6.0.
+
+- **Turn it off** with the «Apagar SecretVault» (shut down) button, also available while the vault is locked.
+  It also turns itself off about 3 to 4 minutes after you close the last tab. A browser that puts a background
+  tab to sleep has the same effect; just open it again.
+- **Opening it twice** does not start a second copy: it opens another tab.
+- **Settings** such as the port or the data folder go in a `.env` file next to `secretvault.exe`; without it,
+  data lives in `data/` next to the executable. A `.env` in the parent folder also works; folders further up
+  and the folder it is launched from are ignored. Write only the lines you want to change: `.env.example` is meant
+  for running from source and its `SV_PUBLIC_DIR` would stop the executable from starting.
+- **Logs** are in `logs/secretvault.log`. If it cannot start, a message box explains why.
+
 ### From source (Bun)
 
 Requires [Bun](https://bun.sh) ≥ 1.4.
@@ -109,6 +125,7 @@ Precedence: real environment > `.env` > defaults.
 | `SV_ALLOWED_HOSTS`     | —           | Extra `Host` values to accept (loopback is always allowed)   |
 | `SV_COOKIE_SECURE`     | `false`     | Set `true` only if you serve it over HTTPS                   |
 | `SV_TRUST_PROXY`       | `false`     | Trust `X-Forwarded-For` (only behind your own reverse proxy) |
+| `SV_DESKTOP`           | see above   | Desktop mode; on by default only in the Windows executable   |
 
 ## Architecture
 

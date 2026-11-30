@@ -47,10 +47,17 @@ jobs:
           mkdir -p dist
           for target in linux-x64 linux-arm64 darwin-arm64 darwin-x64 windows-x64; do
             name="secretvault-${GITHUB_REF_NAME}-${target}"
-            ext=""; [ "$target" = "windows-x64" ] && ext=".exe"
+            ext=""; flags=()
+            # Windows runs as a desktop app (ADR-0016): no console window, and nothing is auto-loaded
+            # from the folder it happens to be launched from (a bunfig.toml there could run code).
+            if [ "$target" = "windows-x64" ]; then
+              ext=".exe"
+              flags=(--windows-hide-console --no-compile-autoload-dotenv --no-compile-autoload-bunfig)
+            fi
             mkdir -p "pkg/$name"
-            bun build --compile --minify --sourcemap=none --target "bun-${target}" \
+            bun build --compile --minify --sourcemap=none --target "bun-${target}" "${flags[@]}" \
               apps/api/src/index.ts --outfile "pkg/$name/secretvault${ext}"
+            if [ -n "$ext" ]; then bash scripts/check-pe-subsystem.sh "pkg/$name/secretvault${ext}"; fi
             cp -r apps/api/public "pkg/$name/public"
             cp LICENSE README.md CHANGELOG.md .env.example "pkg/$name/"
             if [ "$target" = "windows-x64" ]; then

@@ -104,21 +104,21 @@ rasterizadas (el SVG puede ejecutar scripts), valida el contenido real del archi
 
 Pedido tras usar la 0.5.0 (2026-11-29). En lo que sigue, «carpeta» es lo que hoy la interfaz llama «ambiente».
 
-| ID    | Funcionalidad                                                                                                                                                       | Estado   | Versión |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
-| F-160 | Abrir la aplicación sin que se vea una terminal                                                                                                                     | Planeado | —       |
-| F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | Hecho    | 0.6.0   |
-| F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | Hecho    | 0.6.0   |
-| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | Hecho    | 0.6.0   |
-| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | Hecho    | 0.6.0   |
-| F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | Hecho    | 0.6.0   |
-| F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | Hecho    | 0.6.0   |
-| F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | Hecho    | 0.6.0   |
+| ID    | Funcionalidad                                                                                                                                                       | Estado      | Versión |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
+| F-160 | Abrir la aplicación en Windows sin terminal, con apagado desde la interfaz y al cerrar la última pestaña (ADR-0016)                                                 | En revisión | —       |
+| F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | Hecho       | 0.6.0   |
+| F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | Hecho       | 0.6.0   |
+| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | Hecho       | 0.6.0   |
+| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | Hecho       | 0.6.0   |
+| F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | Hecho       | 0.6.0   |
+| F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | Hecho       | 0.6.0   |
+| F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | Hecho       | 0.6.0   |
 
 Notas para cuando se construyan:
 
-- **F-160:** hay que decidir cómo se apaga la aplicación sin ventana y dónde se ven los errores de arranque. Falta
-  verificar si el ejecutable de Windows puede ocultar la consola al compilarse en Linux, como hace hoy el release.
+- **F-160:** solo Windows. Se apaga con el botón o unos minutos después de cerrar la última pestaña; los errores de
+  arranque salen en una ventana y quedan en `logs/`. Mac y Linux siguen con terminal.
 - **F-162:** «ambiente» pasa a llamarse «carpeta» en la interfaz, los mensajes y las exportaciones (los nombres
   internos y el formato JSON no cambian). Las bóvedas nuevas ya no crean `Local`.
 - **F-163 y F-164:** alcanzables también con teclado y con los iconos actuales, sin depender solo de F2.

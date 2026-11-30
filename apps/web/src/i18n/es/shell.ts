@@ -36,6 +36,12 @@ export const shell = {
   'app.lockedTitle': 'Bóveda bloqueada',
   'app.lockedBody': 'Sesión cerrada por inactividad o manualmente.',
 
+  'desktop.shutdown': 'Apagar SecretVault',
+  'desktop.shutdownFailed': 'No se pudo apagar SecretVault',
+  'desktop.stoppedTitle': 'SecretVault se apagó',
+  'desktop.lostTitle': 'SecretVault está apagada',
+  'desktop.reopen': 'Ábrela de nuevo desde su icono; puedes cerrar esta pestaña.',
+
   'topbar.searchPlaceholder': 'Buscar en todas las carpetas…',
   'topbar.clearSearch': 'Limpiar búsqueda',
   'topbar.audit': 'Historial de auditoría',

@@ -10,6 +10,13 @@ export interface ApiErrorBody {
   error: { code: string; message: string; issues?: { field: string; message: string }[] };
 }
 
+export interface HealthDto {
+  status: 'ok';
+  app: 'SecretVault';
+  /** La instancia admite latidos y apagado desde la interfaz. */
+  desktop: boolean;
+}
+
 export interface VaultStatusDto {
   initialized: boolean;
   /** `true` si la bóveda admite recuperación con clave de recuperación. */
