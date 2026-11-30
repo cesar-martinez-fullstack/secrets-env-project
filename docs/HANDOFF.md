@@ -16,7 +16,7 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Lo siguiente, en orden
 
-1. **Publicar la 0.6.0.** La persona prueba, fusiona el PR #86 y confirma la publicación. Entonces: tag anotado
+1. **Publicar la 0.6.0**, cuando la persona la pida: fusionar el PR #86 y, después: tag anotado
    `v0.6.0` sobre `main`, comprobar el workflow `Release`, descargar el paquete de Windows publicado, verificar su
    suma, probar una instalación nueva y **la actualización desde la 0.5.0 publicada** con datos de prueba, y abrir
    el PR que devuelve `main` a `develop` (rama `chore/merge-release-0.6.0`). El `CHANGELOG` fecha la 0.6.0 el
@@ -64,25 +64,27 @@ entradas antiguas de deuda pueden estar atrasados).
 - Quiere ver las pruebas en un **navegador visible** (Playwright CLI, `--headed`), recorriendo lo que haría una
   persona, con teclado y ratón reales.
 - Anota fallos mientras usa la aplicación y los envía por tandas, a menudo con capturas.
-- Poca supervisión: ver [AGENTS.md](AGENTS.md#autonomía). **Fusiona siempre la persona.**
+- Poca supervisión: ver [AGENTS.md](AGENTS.md#autonomía). Los agentes fusionan en `develop` con el CI en verde;
+  **publicar solo cuando la persona lo pida.**
 
 ## Carpetas
 
 Rutas relativas al Escritorio del equipo (Windows).
 
-| Carpeta                                  | Qué es                                                                                  |
-| ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| `sv-work`                                | **Aquí se trabaja.** Worktree de Git del repositorio. Abrir aquí todos los chats        |
-| `secretos_project`                       | Carpeta original, con código **antiguo (0.1.0)** en la rama local `test/loadtest-suite` |
-| `v0.5.0`                                 | **Aplicación de uso diario**, `127.0.0.1:3410`. `datos/` es la bóveda real              |
-| `prueba-secretos/mejoras`                | Pruebas con lo que hay en `develop`, `localhost:3420`                                   |
-| `prueba-secretos/correcciones`, `v0.4.0` | Pruebas antiguas (puertos 3400 a 3403)                                                  |
+| Carpeta                                  | Qué es                                                                     |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| `secretos_project`                       | **Aquí se trabaja**: todos los chats, en el código actual                  |
+| `v0.5.0`                                 | **Aplicación de uso diario**, `127.0.0.1:3410`. `datos/` es la bóveda real |
+| `prueba-secretos/mejoras`                | Pruebas con lo que hay en `develop`, `localhost:3420`                      |
+| `prueba-secretos/correcciones`, `v0.4.0` | Pruebas antiguas (puertos 3400 a 3403)                                     |
+| `sv-work`                                | Segundo worktree que ya **no se usa**. No trabajar en él                   |
 
-- `secretos_project` tiene cambios sin commit (`.gitignore`, `docs/ISSUES.md`), commits de pruebas de carga que no
-  están en GitHub y una carpeta `docs/local/` con archivos privados. **No borrarla ni limpiarla**: contiene además
-  el directorio `.git` del que depende `sv-work`.
-- Las notas de memoria de Claude y cualquier `settings.local.json` de esa carpeta no se heredan al abrir `sv-work`;
-  lo que importa está en este archivo y en `CLAUDE.md`.
+- En `secretos_project` hay un `data/` local de la primera época y `docs/local/` con archivos privados. Git los
+  ignora. **No leerlos ni borrarlos.** Ojo: `bun run dev` usa ese `data/` y la versión actual **migraría** lo que
+  contenga; para probar, definir siempre `SV_DATA_DIR` en una carpeta temporal.
+- La rama local `test/loadtest-suite` guarda pruebas de carga y notas **que no están en GitHub**. No borrarla ni
+  subirla sin que la persona lo pida.
+- Si hay cambios sin commit antes de cambiar de rama, son trabajo de alguien: revisarlos, no descartarlos.
 - **Nunca leer** `datos/`, `data/`, `.env` ni bases de datos, ni detener o borrar la aplicación diaria sin permiso.
 - No tocar el contenedor `secretvault` ni el volumen `secretos_project_secretvault-data`. Quedan contenedores,
   volúmenes e imágenes de pruebas (nombres que empiezan por `svprueba`, `svensayo`, `svdatos`, `svrestaura`,
@@ -95,8 +97,8 @@ Rutas relativas al Escritorio del equipo (Windows).
 
 Flujo en [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
 
-- El Git de Windows **no funciona** en `sv-work` (el worktree apunta a rutas de WSL) y la cuenta correcta está en
-  WSL: todo Git y `gh` van por `wsl.exe`. Con comandos largos, escribir un script y ejecutarlo; desde Git Bash:
+- La cuenta de Git correcta está en WSL (la de Windows es de otro repositorio): commits, push y `gh` van por
+  `wsl.exe`. Con comandos largos, escribir un script y ejecutarlo; desde Git Bash:
   `MSYS_NO_PATHCONV=1 wsl.exe bash /mnt/c/.../script.sh`.
 - Los hooks de Husky necesitan Bun. En WSL usar **el Bun de Linux**: `export PATH="$HOME/.bun/bin:$PATH"` al
   principio del script. Ejecutar el Bun de Windows desde WSL puede fallar con `Exec format error`.

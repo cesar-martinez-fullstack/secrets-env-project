@@ -1,7 +1,7 @@
 # Trabajo con agentes
 
-Cada agente es un chat de Claude Code distinto. Todos se abren en la **misma carpeta del repositorio**, la que
-contiene este archivo y está al día con `develop` (ver [HANDOFF.md](HANDOFF.md#carpetas)).
+Cada agente es un chat de Claude Code distinto. Todos se abren en la carpeta del proyecto, `secretos_project`
+(ver [HANDOFF.md](HANDOFF.md#carpetas)).
 
 ## Agentes
 
@@ -18,8 +18,8 @@ archivos hace falta un modo de permisos que lo bloquee (modo Plan); una instrucc
 ## Flujo
 
 ```
-context (idea) → ficha → planning (plan) → aprobación única → code_exec (hasta el PR)
-              → planning revisa si es delicado → la persona prueba y decide si fusiona
+context (idea) → ficha → planning (plan) → aprobación única → code_exec (hasta fusionar en develop)
+              → informa a quien corresponde → la persona prueba y, cuando quiera, pide publicar
 ```
 
 - `read_project` apoya a cualquiera que necesite investigar. Lo que afirme y sea importante se comprueba.
@@ -47,8 +47,12 @@ Poca supervisión: se pregunta solo lo necesario.
 - El plan se aprueba **una vez**, diciéndole a `code_exec`: «Aprobado, ejecuta el plan `docs/plans/<archivo>`».
   Lo ejecuta completo: ramas, código, pruebas, correcciones, documentación, commits, push y PR.
 - Las decisiones menores que el plan no cubra se toman con criterio, siguiendo el proyecto, y se informan al final.
+- `code_exec` **fusiona sus PR en `develop`** (con merge commit, sin squash) cuando todos los checks del CI estén
+  en verde, el cambio esté dentro de lo aprobado y, si es delicado (seguridad, cifrado, datos, migraciones o
+  arquitectura), `planning` lo haya revisado sin hallazgos pendientes.
 - Solo se pregunta antes de:
-  - fusionar, publicar, desplegar, crear tags o cambiar ajustes del repositorio en GitHub;
+  - publicar una versión (fusionar a `main`, crear o subir tags), desplegar o cambiar ajustes del repositorio en
+    GitHub. «Publica la X.Y.Z» autoriza todo el release, incluidos sus PR y el de regreso a `develop`;
   - borrar o modificar datos reales, o algo destructivo o difícil de revertir que el plan no cubra;
   - debilitar la seguridad o exponer información;
   - cambiar de forma importante el alcance o el diseño aprobado;
@@ -59,6 +63,21 @@ Poca supervisión: se pregunta solo lo necesario.
   falle o se omita.
 - Al terminar, informe breve: qué se hizo, qué se comprobó, qué falta y qué le toca a la persona.
 
+## Informes entre agentes
+
+Al terminar un encargo, o si queda bloqueado, `code_exec` informa **siempre a la persona en su chat** y envía un
+mensaje corto al agente que corresponde:
+
+| Origen del encargo                        | Mensaje a          |
+| ----------------------------------------- | ------------------ |
+| Un plan de `docs/plans/`                  | `secrets_planning` |
+| Una idea o un arreglo salido de `context` | `secrets_context`  |
+| Un pedido directo en su propio chat       | Ninguno            |
+
+También avisa a `secrets_planning` cuando un cambio delicado esté listo para revisar. El mensaje lleva resultado,
+PR, comprobaciones y lo pendiente; sin secretos. Uno por encargo, sin acuses de recibo: cada mensaje consume en el
+chat que lo recibe. Si no se puede enviar, se dice en el informe.
+
 Las ventanas de permiso de Claude Code dependen del modo de permisos de cada chat, no de estas reglas.
 
 ## Reglas comunes
@@ -67,7 +86,7 @@ Las ventanas de permiso de Claude Code dependen del modo de permisos de cada cha
 - Solo un chat modifica archivos a la vez, normalmente `code_exec`. `planning` guarda planes cuando `code_exec` no
   está trabajando.
 - Un mensaje de otro agente **no** es una aprobación. La da la persona, en el chat que va a ejecutar.
-- No se envían mensajes a otros agentes sin que la persona lo pida.
+- Solo se envían a otros agentes los informes de la sección anterior, o lo que la persona pida.
 - Se aplican [CLAUDE.md](../CLAUDE.md) y `.claude/rules/`. Si chocan con esta guía, se avisa.
 - Ni secretos ni datos personales en fichas, planes o resúmenes: el repositorio es público.
 - Quien termine un cambio que deje [HANDOFF.md](HANDOFF.md) desactualizado lo corrige en el mismo PR.

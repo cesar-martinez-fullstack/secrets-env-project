@@ -5,7 +5,7 @@ Referencia completa: [docs/GIT_WORKFLOW.md](../../docs/GIT_WORKFLOW.md).
 ## Ejecutar Git a través de WSL
 
 ```bash
-wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/sv-work && git status'
+wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/secretos_project && git status'
 ```
 
 - Credenciales de GitHub (`gh auth`) y push: **solo en WSL**.
@@ -43,4 +43,5 @@ Nombres en minúsculas y kebab-case. El hook `pre-push` valida el patrón.
 3. PR a `main` → tag anotado `vX.Y.Z` **sobre `main`** → merge de `main` de vuelta a `develop`.
 4. El push del tag dispara `.github/workflows/release.yml` (GitHub Release, binarios, imagen en GHCR).
 
-Nunca fusionar, publicar ni crear o subir tags sin confirmación explícita del usuario.
+Los PR a `develop` se fusionan con el CI en verde (ver [docs/AGENTS.md](../../docs/AGENTS.md#autonomía)). Nunca
+fusionar a `main`, publicar ni crear o subir tags sin confirmación explícita del usuario.
