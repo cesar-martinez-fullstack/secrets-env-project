@@ -24,9 +24,11 @@ while the vault is unlocked and is wiped when it locks.
 ## Features
 
 - **Encrypted vault** — AES-256-GCM, key derived from a master password with PBKDF2-HMAC-SHA256 (600k iterations by default).
-- **Environments** — organise secrets into `Local`, `QA`, `Production`… with per-environment counts.
+- **Projects and folders** — organise secrets into folders you name as you like; create and rename them in place,
+  and move, copy or duplicate them by drag and drop, keyboard or right-click.
+- **Quick create** — type a key and a value and press Enter.
 - **Masked by default** — values are never listed; they only leave the server through an audited `reveal`.
-- **Global search** — instant, case-insensitive search by variable name across all environments.
+- **Global search** — instant, case-insensitive search by variable name across all folders.
 - **Import / export** — paste a `.env` to import; export as `.env`, CSV or a printable PDF.
 - **Audit log** — every unlock, failed unlock, reveal, export and password rotation is recorded (never with values).
 - **Auto-lock** — locks after inactivity, with an absolute session lifetime cap.

@@ -68,7 +68,7 @@ o estás en otra rama, el script se detiene y lo explica.
 ### Copia desde la aplicación
 
 En **Ajustes > Copia de seguridad** puedes descargar una copia de toda la bóveda (pide tu contraseña maestra). Los
-valores y notas van cifrados, pero los nombres de proyectos, ambientes y secretos quedan en claro dentro del archivo:
+valores y notas van cifrados, pero los nombres de proyectos, carpetas y secretos quedan en claro dentro del archivo:
 guárdala en un lugar seguro. Para restaurarla, con la aplicación detenida:
 
 ```bash
@@ -130,8 +130,8 @@ Un ejecutable compilado en tu propio Mac no muestra el aviso de Gatekeeper. Si d
 
 ## 5. Compartir secretos con otra persona (frase de paso)
 
-1. Quien comparte: en la barra lateral, pasa el cursor sobre un proyecto o un ambiente y pulsa el icono de
-   compartir (**Compartir proyecto** / **Compartir ambiente**). Elige una **frase de paso** (mínimo 12
+1. Quien comparte: en la barra lateral, pasa el cursor sobre un proyecto o una carpeta y pulsa el icono de
+   compartir (**Compartir proyecto** / **Compartir carpeta**). Elige una **frase de paso** (mínimo 12
    caracteres) y descarga el archivo cifrado.
    Para pasar solo algunos secretos, márcalos en la lista y pulsa **Compartir selección** (deben ser de un mismo
    proyecto).
