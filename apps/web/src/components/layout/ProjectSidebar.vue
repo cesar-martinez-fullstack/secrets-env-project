@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import type { EnvironmentDto, ProjectDto } from '@secretvault/shared';
+import { nextTick, ref } from 'vue';
+import {
+  MAX_ENVIRONMENT_NAME_LENGTH,
+  MAX_PROJECT_NAME_LENGTH,
+  type EnvironmentDto,
+  type ProjectDto,
+} from '@secretvault/shared';
 import AppIcon from '@/components/AppIcon.vue';
+import InlineNameInput from '@/components/ui/InlineNameInput.vue';
+import type { InlineResult, InlineTrigger } from '@/lib/inline-name';
 import { useDataStore } from '@/stores/data';
 import { useI18n } from '@/i18n/use-i18n';
 
 const emit = defineEmits<{
   'create-project': [];
-  'rename-project': [project: ProjectDto];
   'delete-project': [project: ProjectDto];
-  'create-env': [project: ProjectDto];
-  'rename-env': [env: EnvironmentDto];
   'move-env': [env: EnvironmentDto];
   'delete-env': [env: EnvironmentDto];
   'share-project': [project: ProjectDto];
@@ -34,6 +38,36 @@ function select(env: EnvironmentDto): void {
 }
 
 const isActive = (env: EnvironmentDto): boolean => env.id === data.activeEnvId && !data.isSearching;
+
+type Editing = { kind: 'new-folder' | 'folder' | 'project'; id: number };
+
+const editing = ref<Editing | null>(null);
+const tree = ref<HTMLElement | null>(null);
+
+const isEditing = (kind: Editing['kind'], id: number): boolean =>
+  editing.value?.kind === kind && editing.value.id === id;
+
+function startNewFolder(project: ProjectDto): void {
+  if (collapsed.value.has(project.id)) toggle(project.id);
+  editing.value = { kind: 'new-folder', id: project.id };
+}
+
+async function createFolder(projectId: number, name: string, how: InlineTrigger): Promise<void> {
+  const open = how === 'enter';
+  await data.addEnvironment(projectId, name, open);
+  if (open) data.query = '';
+}
+
+async function endEditing(item: string, result: InlineResult): Promise<void> {
+  const created = editing.value?.kind === 'new-folder' && result.saved;
+  editing.value = null;
+  if (!result.byKeyboard) return;
+  await nextTick();
+  const target = created ? `folder-${data.activeEnvId}` : item;
+  tree.value?.querySelector<HTMLElement>(`[data-item="${target}"]`)?.focus();
+}
+
+defineExpose({ startNewFolder });
 
 const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400';
 </script>
@@ -70,6 +104,7 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
     </div>
 
     <nav
+      ref="tree"
       class="flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2"
       :aria-label="t('sidebar.navLabel')"
     >
@@ -78,15 +113,29 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
         :key="project.id"
         :data-testid="`project-${project.id}`"
       >
-        <div class="group relative">
+        <div v-if="isEditing('project', project.id)" class="flex items-start gap-1.5 px-2 py-1">
+          <AppIcon name="chevron-down" :size="14" class="mt-2 shrink-0 text-zinc-400" />
+          <InlineNameInput
+            :initial="project.name"
+            :label="t('sidebar.renameProject', { name: project.name })"
+            :placeholder="t('projectForm.placeholder')"
+            :max-length="MAX_PROJECT_NAME_LENGTH"
+            :save="(name) => data.renameProject(project.id, name)"
+            @done="(result) => endEditing(`project-${project.id}`, result)"
+          />
+        </div>
+
+        <div v-else class="group relative">
           <button
             type="button"
+            :data-item="`project-${project.id}`"
             class="flex w-full items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/70"
             :aria-expanded="!collapsed.has(project.id)"
             :aria-label="
               t('sidebar.projectSummary', { name: project.name, count: project.environmentCount })
             "
             @click="toggle(project.id)"
+            @keydown.f2.prevent="editing = { kind: 'project', id: project.id }"
           >
             <AppIcon
               name="chevron-down"
@@ -108,7 +157,7 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
               :class="iconButton"
               :title="t('sidebar.newEnvIn', { name: project.name })"
               :aria-label="t('sidebar.newEnvIn', { name: project.name })"
-              @click.stop="emit('create-env', project)"
+              @click.stop="startNewFolder(project)"
             >
               <AppIcon name="plus" :size="14" />
             </button>
@@ -126,7 +175,7 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
               :class="iconButton"
               :title="t('sidebar.renameTitle', { name: project.name })"
               :aria-label="t('sidebar.renameProject', { name: project.name })"
-              @click.stop="emit('rename-project', project)"
+              @click.stop="editing = { kind: 'project', id: project.id }"
             >
               <AppIcon name="pencil" :size="14" />
             </button>
@@ -146,9 +195,37 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
           v-show="!collapsed.has(project.id)"
           class="ml-3 flex flex-col gap-0.5 border-l border-zinc-200 pl-1.5 dark:border-zinc-800"
         >
+          <div
+            v-if="isEditing('new-folder', project.id)"
+            class="flex items-start gap-2 px-2.5 py-1"
+          >
+            <AppIcon name="folder" :size="15" class="mt-1.5 shrink-0 opacity-70" />
+            <InlineNameInput
+              initial=""
+              :label="t('sidebar.newEnvIn', { name: project.name })"
+              :placeholder="t('envForm.placeholder')"
+              :max-length="MAX_ENVIRONMENT_NAME_LENGTH"
+              :save="(name, how) => createFolder(project.id, name, how)"
+              @done="(result) => endEditing(`project-${project.id}`, result)"
+            />
+          </div>
+
           <div v-for="env in data.environmentsOf(project.id)" :key="env.id" class="group relative">
+            <div v-if="isEditing('folder', env.id)" class="flex items-start gap-2 px-2.5 py-1">
+              <AppIcon name="folder" :size="15" class="mt-1.5 shrink-0 opacity-70" />
+              <InlineNameInput
+                :initial="env.name"
+                :label="t('sidebar.renameTitle', { name: env.name })"
+                :placeholder="t('envForm.placeholder')"
+                :max-length="MAX_ENVIRONMENT_NAME_LENGTH"
+                :save="(name) => data.renameEnvironment(env.id, name)"
+                @done="(result) => endEditing(`folder-${env.id}`, result)"
+              />
+            </div>
             <button
+              v-else
               type="button"
+              :data-item="`folder-${env.id}`"
               class="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors"
               :class="
                 isActive(env)
@@ -156,6 +233,7 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
                   : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/70'
               "
               @click="select(env)"
+              @keydown.f2.prevent="editing = { kind: 'folder', id: env.id }"
             >
               <AppIcon name="folder" :size="15" class="shrink-0 opacity-70" />
               <span class="min-w-0 flex-1 truncate">{{ env.name }}</span>
@@ -172,6 +250,7 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
             </button>
 
             <div
+              v-if="!isEditing('folder', env.id)"
               class="absolute right-1.5 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 rounded-lg bg-white p-0.5 shadow-sm group-hover:flex dark:bg-zinc-900"
             >
               <button
@@ -197,7 +276,7 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
                 type="button"
                 :class="iconButton"
                 :title="t('sidebar.renameTitle', { name: env.name })"
-                @click.stop="emit('rename-env', env)"
+                @click.stop="editing = { kind: 'folder', id: env.id }"
               >
                 <AppIcon name="pencil" :size="14" />
               </button>
@@ -213,7 +292,9 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
           </div>
 
           <p
-            v-if="data.environmentsOf(project.id).length === 0"
+            v-if="
+              data.environmentsOf(project.id).length === 0 && !isEditing('new-folder', project.id)
+            "
             class="px-2.5 py-1.5 text-xs text-zinc-400"
           >
             {{ t('sidebar.noEnvs') }}

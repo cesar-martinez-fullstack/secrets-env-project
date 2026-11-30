@@ -24,7 +24,6 @@ import ShareExportModal from '@/components/vault/ShareExportModal.vue';
 import ShareImportModal from '@/components/vault/ShareImportModal.vue';
 import type { ShareTarget } from '@/components/vault/share-target';
 import ExportMenu from '@/components/vault/ExportMenu.vue';
-import EnvironmentFormModal from '@/components/vault/EnvironmentFormModal.vue';
 import ProjectFormModal from '@/components/vault/ProjectFormModal.vue';
 import MoveEnvironmentModal from '@/components/vault/MoveEnvironmentModal.vue';
 import SecurityModal from '@/components/vault/SecurityModal.vue';
@@ -70,12 +69,8 @@ const envToMove = ref<EnvironmentDto | null>(null);
 const secretModalOpen = ref(false);
 const secretModalEditing = ref<SecretDto | null>(null);
 
-const envModalOpen = ref(false);
-const envModalEditing = ref<EnvironmentDto | null>(null);
-const envModalProjectId = ref<number | null>(null);
-
+const sidebar = ref<InstanceType<typeof ProjectSidebar> | null>(null);
 const projectModalOpen = ref(false);
-const projectModalEditing = ref<ProjectDto | null>(null);
 
 const importOpen = ref(false);
 const shareTarget = ref<ShareTarget | null>(null);
@@ -155,12 +150,6 @@ function openEditSecret(secret: SecretDto): void {
 }
 
 function openCreateProject(): void {
-  projectModalEditing.value = null;
-  projectModalOpen.value = true;
-}
-
-function openRenameProject(project: ProjectDto): void {
-  projectModalEditing.value = project;
   projectModalOpen.value = true;
 }
 
@@ -190,25 +179,13 @@ function askDeleteProject(project: ProjectDto): void {
   };
 }
 
-function openCreateEnv(project: ProjectDto): void {
-  envModalEditing.value = null;
-  envModalProjectId.value = project.id;
-  envModalOpen.value = true;
-}
-
 function openCreateFirstEnv(): void {
   const first = data.projects[0];
-  if (first) openCreateEnv(first);
+  if (first) sidebar.value?.startNewFolder(first);
   else openCreateProject();
 }
 
 const hasList = computed(() => data.environments.length > 0 || data.isSearching);
-
-function openRenameEnv(env: EnvironmentDto): void {
-  envModalEditing.value = env;
-  envModalProjectId.value = env.projectId;
-  envModalOpen.value = true;
-}
 
 function askDeleteEnv(env: EnvironmentDto): void {
   confirmState.value = {
@@ -298,11 +275,9 @@ async function runConfirm(): Promise<void> {
 
     <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
       <ProjectSidebar
+        ref="sidebar"
         @create-project="openCreateProject"
-        @rename-project="openRenameProject"
         @delete-project="askDeleteProject"
-        @create-env="openCreateEnv"
-        @rename-env="openRenameEnv"
         @move-env="(env) => (envToMove = env)"
         @delete-env="askDeleteEnv"
         @share-project="
@@ -447,18 +422,8 @@ async function runConfirm(): Promise<void> {
     <ShareImportModal :open="shareImportOpen" @close="shareImportOpen = false" />
     <SecurityModal :open="securityOpen" @close="securityOpen = false" />
     <SettingsModal :open="settingsOpen" @close="settingsOpen = false" />
-    <ProjectFormModal
-      :open="projectModalOpen"
-      :editing="projectModalEditing"
-      @close="projectModalOpen = false"
-    />
+    <ProjectFormModal :open="projectModalOpen" @close="projectModalOpen = false" />
     <MoveEnvironmentModal :environment="envToMove" @close="envToMove = null" />
-    <EnvironmentFormModal
-      :open="envModalOpen"
-      :editing="envModalEditing"
-      :project-id="envModalProjectId"
-      @close="envModalOpen = false"
-    />
 
     <TourOverlay />
 

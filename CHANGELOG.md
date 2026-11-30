@@ -11,6 +11,11 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Changed
+
+- Folders are created and renamed right in the sidebar, as in VS Code: a field appears in place, Enter saves and
+  Escape cancels. Press F2 on a folder or a project to rename it; the pencil icon still works.
+
 ### Added
 
 - Create secrets without opening a window: type the key and the value above the list and press Enter or
