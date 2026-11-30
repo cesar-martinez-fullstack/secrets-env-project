@@ -27,5 +27,9 @@ Thumbs.db
 CLAUDE.local.md
 .claude/settings.local.json
 
+# Auditorías puntuales con evidencia de pruebas ofensivas y notas privadas: solo local
+docs/SECURITY_AUDIT*.md
+docs/local/
+
 # Artefactos de Playwright CLI
 .playwright-cli/
