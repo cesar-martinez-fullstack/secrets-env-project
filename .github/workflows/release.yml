@@ -48,10 +48,11 @@ jobs:
           for target in linux-x64 linux-arm64 darwin-arm64 darwin-x64 windows-x64; do
             name="secretvault-${GITHUB_REF_NAME}-${target}"
             ext=""; flags=()
-            # Windows runs as a desktop app (ADR-0016): no console window, and only the .env next to
-            # the executable is read, never the one in the folder it happens to be launched from.
+            # Windows runs as a desktop app (ADR-0016): no console window, and nothing is auto-loaded
+            # from the folder it happens to be launched from (a bunfig.toml there could run code).
             if [ "$target" = "windows-x64" ]; then
-              ext=".exe"; flags=(--windows-hide-console --no-compile-autoload-dotenv)
+              ext=".exe"
+              flags=(--windows-hide-console --no-compile-autoload-dotenv --no-compile-autoload-bunfig)
             fi
             mkdir -p "pkg/$name"
             bun build --compile --minify --sourcemap=none --target "bun-${target}" "${flags[@]}" \
