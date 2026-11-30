@@ -104,16 +104,16 @@ rasterizadas (el SVG puede ejecutar scripts), valida el contenido real del archi
 
 Pedido tras usar la 0.5.0 (2026-11-29). En lo que sigue, «carpeta» es lo que hoy la interfaz llama «ambiente».
 
-| ID    | Funcionalidad                                                                                                                                                       | Estado      | Versión |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
-| F-160 | Abrir la aplicación sin que se vea una terminal                                                                                                                     | Planeado    | —       |
-| F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | Hecho       | —       |
-| F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | Hecho       | —       |
-| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | Hecho       | —       |
-| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | Hecho       | —       |
-| F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | En revisión | —       |
-| F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | En revisión | —       |
-| F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | En revisión | —       |
+| ID    | Funcionalidad                                                                                                                                                       | Estado   | Versión |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| F-160 | Abrir la aplicación sin que se vea una terminal                                                                                                                     | Planeado | —       |
+| F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | Hecho    | 0.6.0   |
+| F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | Hecho    | 0.6.0   |
+| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | Hecho    | 0.6.0   |
+| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | Hecho    | 0.6.0   |
+| F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | Hecho    | 0.6.0   |
+| F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | Hecho    | 0.6.0   |
+| F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | Hecho    | 0.6.0   |
 
 Notas para cuando se construyan:
 
