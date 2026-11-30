@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import {
   MAX_ENVIRONMENT_NAME_LENGTH,
   MAX_PROJECT_NAME_LENGTH,
@@ -8,6 +8,9 @@ import {
 } from '@secretvault/shared';
 import AppIcon from '@/components/AppIcon.vue';
 import InlineNameInput from '@/components/ui/InlineNameInput.vue';
+import ContextMenu from '@/components/ui/ContextMenu.vue';
+import { useFolderTransfer } from '@/components/layout/use-folder-transfer';
+import { folderMenu, projectMenu, type FolderAction } from '@/lib/folder-menu';
 import type { InlineResult, InlineTrigger } from '@/lib/inline-name';
 import { useDataStore } from '@/stores/data';
 import { useI18n } from '@/i18n/use-i18n';
@@ -63,8 +66,93 @@ async function endEditing(item: string, result: InlineResult): Promise<void> {
   editing.value = null;
   if (!result.byKeyboard) return;
   await nextTick();
-  const target = created ? `folder-${data.activeEnvId}` : item;
-  tree.value?.querySelector<HTMLElement>(`[data-item="${target}"]`)?.focus();
+  focusItem(created ? `folder-${data.activeEnvId}` : item);
+}
+
+function focusItem(item: string): void {
+  tree.value?.querySelector<HTMLElement>(`[data-item="${item}"]`)?.focus();
+}
+
+const transfer = useFolderTransfer((projectId) => {
+  if (collapsed.value.has(projectId)) toggle(projectId);
+});
+const { dropTarget } = transfer;
+
+type Target = { project: ProjectDto; folder: EnvironmentDto | null };
+
+const itemOf = ({ project, folder }: Target): string =>
+  folder ? `folder-${folder.id}` : `project-${project.id}`;
+
+async function pasteInto(projectId: number): Promise<void> {
+  if (!(await transfer.paste(projectId))) return;
+  await nextTick();
+  focusItem(`folder-${data.activeEnvId}`);
+}
+
+/** Ctrl+C sobre una carpeta y Ctrl+V sobre un proyecto o carpeta, como en el explorador. */
+function onShortcut(event: KeyboardEvent, target: Target): void {
+  if (!event.ctrlKey && !event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'c' && target.folder) transfer.copy(target.folder);
+  else if (key === 'v') void pasteInto(target.project.id);
+  else return;
+  event.preventDefault();
+}
+
+const menu = ref<(Target & { x: number; y: number }) | null>(null);
+
+const menuItems = computed(() => {
+  const canPaste = transfer.copied.value !== null;
+  return menu.value?.folder
+    ? folderMenu({ canPaste, canMove: data.projects.length > 1 })
+    : projectMenu({ canPaste });
+});
+
+function openMenu(event: MouseEvent, target: Target): void {
+  // Abierto con el teclado no hay puntero: se coloca bajo el elemento.
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  const byPointer = event.clientX !== 0 || event.clientY !== 0;
+  const at = byPointer ? { x: event.clientX, y: event.clientY } : { x: box.left, y: box.bottom };
+  menu.value = { ...target, ...at };
+}
+
+function closeMenu(restoreFocus: boolean): void {
+  const target = menu.value;
+  menu.value = null;
+  if (restoreFocus && target) focusItem(itemOf(target));
+}
+
+function share({ project, folder }: Target): void {
+  if (folder) emit('share-env', folder);
+  else emit('share-project', project);
+}
+
+function remove({ project, folder }: Target): void {
+  if (folder) emit('delete-env', folder);
+  else emit('delete-project', project);
+}
+
+const menuActions: Record<FolderAction, (target: Target) => void> = {
+  new: ({ project }) => startNewFolder(project),
+  copy: ({ folder }) => folder && transfer.copy(folder),
+  paste: ({ project }) => void pasteInto(project.id),
+  duplicate: ({ folder }) => folder && void transfer.copyInto(folder, folder.projectId),
+  rename: ({ project, folder }) => {
+    editing.value = folder
+      ? { kind: 'folder', id: folder.id }
+      : { kind: 'project', id: project.id };
+  },
+  move: ({ folder }) => folder && emit('move-env', folder),
+  share,
+  delete: remove,
+};
+
+function choose(action: FolderAction): void {
+  const target = menu.value;
+  menu.value = null;
+  if (!target) return;
+  focusItem(itemOf(target));
+  menuActions[action](target);
 }
 
 defineExpose({ startNewFolder });
@@ -112,6 +200,14 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
         v-for="project in data.projects"
         :key="project.id"
         :data-testid="`project-${project.id}`"
+        class="rounded-xl"
+        :class="
+          dropTarget === project.id &&
+          'bg-indigo-50/70 ring-2 ring-indigo-400 dark:bg-indigo-950/40'
+        "
+        @dragover="transfer.dragOver($event, project.id)"
+        @dragleave="transfer.dragLeave"
+        @drop="transfer.drop($event, project.id)"
       >
         <div v-if="isEditing('project', project.id)" class="flex items-start gap-1.5 px-2 py-1">
           <AppIcon name="chevron-down" :size="14" class="mt-2 shrink-0 text-zinc-400" />
@@ -136,6 +232,8 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
             "
             @click="toggle(project.id)"
             @keydown.f2.prevent="editing = { kind: 'project', id: project.id }"
+            @keydown="onShortcut($event, { project, folder: null })"
+            @contextmenu.prevent="openMenu($event, { project, folder: null })"
           >
             <AppIcon
               name="chevron-down"
@@ -233,7 +331,12 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
                   : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/70'
               "
               @click="select(env)"
+              draggable="true"
               @keydown.f2.prevent="editing = { kind: 'folder', id: env.id }"
+              @keydown="onShortcut($event, { project, folder: env })"
+              @contextmenu.prevent="openMenu($event, { project, folder: env })"
+              @dragstart="transfer.dragStart($event, env)"
+              @dragend="transfer.dragEnd"
             >
               <AppIcon name="folder" :size="15" class="shrink-0 opacity-70" />
               <span class="min-w-0 flex-1 truncate">{{ env.name }}</span>
@@ -309,5 +412,16 @@ const iconButton = 'rounded-md p-1 text-zinc-400 hover:text-indigo-600 dark:hove
         {{ t('sidebar.noProjects') }}
       </p>
     </nav>
+
+    <ContextMenu
+      v-if="menu"
+      :key="`${itemOf(menu)}-${menu.x}-${menu.y}`"
+      :items="menuItems"
+      :x="menu.x"
+      :y="menu.y"
+      :label="menu.folder?.name ?? menu.project.name"
+      @choose="choose"
+      @close="closeMenu"
+    />
   </aside>
 </template>

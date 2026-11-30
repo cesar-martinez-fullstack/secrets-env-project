@@ -11,6 +11,12 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Added
+
+- Drag a folder onto another project to move it, or hold Ctrl (Option on a Mac) to copy it.
+- Copy and paste folders with Ctrl+C and Ctrl+V, or right-click a folder or project for a menu with copy, paste,
+  duplicate and the other actions. A copy never replaces a folder: if the name is taken it gets "(copy)".
+
 ### Changed
 
 - Folders are created and renamed right in the sidebar, as in VS Code: a field appears in place, Enter saves and

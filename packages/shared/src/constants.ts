@@ -69,6 +69,7 @@ export type AuditEventType =
   | 'env.created'
   | 'env.renamed'
   | 'env.moved'
+  | 'env.copied'
   | 'env.deleted'
   | 'secret.created'
   | 'secret.updated'
@@ -104,6 +105,7 @@ export const AUDIT_EVENT_TYPES: readonly AuditEventType[] = [
   'env.created',
   'env.renamed',
   'env.moved',
+  'env.copied',
   'env.deleted',
   'secret.created',
   'secret.updated',

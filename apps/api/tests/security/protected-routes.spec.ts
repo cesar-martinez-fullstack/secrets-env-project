@@ -52,6 +52,7 @@ export const ROUTE_MANIFEST: string[] = [
   'POST /api/environments',
   'PATCH /api/environments/:id',
   'POST /api/environments/:id/move',
+  'POST /api/environments/:id/copy',
   'DELETE /api/environments/:id',
   'GET /api/secrets',
   'POST /api/secrets',

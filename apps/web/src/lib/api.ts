@@ -6,6 +6,7 @@ import { TOTAL_COUNT_HEADER } from '@secretvault/shared';
 import type {
   ApiErrorBody,
   AuditQueryResultDto,
+  CopyEnvironmentRequestDto,
   CreateEnvironmentRequestDto,
   CreateProjectRequestDto,
   RenameEnvironmentRequestDto,
@@ -246,6 +247,12 @@ export const api = {
     request<EnvironmentDto>(`/api/environments/${id}/move`, {
       method: 'POST',
       body: JSON.stringify({ projectId } satisfies MoveEnvironmentRequestDto),
+    }),
+
+  copyEnvironment: (id: number, target: CopyEnvironmentRequestDto) =>
+    request<EnvironmentDto>(`/api/environments/${id}/copy`, {
+      method: 'POST',
+      body: JSON.stringify(target),
     }),
 
   deleteEnvironment: (id: number) =>
