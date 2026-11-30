@@ -9,20 +9,22 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 | ---------------- | ----------------------------------------------------------------------------------------- |
 | Última versión   | **0.6.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                         |
 | Verificación     | Paquete de Windows publicado: instalación nueva y actualización desde la 0.5.0, correctas |
-| `develop`        | Al día con `main`                                                                         |
+| `develop`        | Con F-160 (modo escritorio en Windows, ADR-0016) sin publicar                             |
 | Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                    |
-| Pruebas          | 848 pasan, 104 de seguridad; lint sin errores y 26 avisos                                 |
-| Decisiones       | ADR-0001 a ADR-0015 en [adr/](adr/README.md)                                              |
+| Pruebas          | 887 pasan, 115 de seguridad; lint sin errores y 26 avisos                                 |
+| Decisiones       | ADR-0001 a ADR-0016 en [adr/](adr/README.md)                                              |
 
 ## Lo siguiente, en orden
 
 1. **Actualizar la aplicación de uso diario** a la 0.6.0, cuando la persona lo pida (ver Carpetas). Solo se
    reemplaza `app/` con el paquete publicado. Antes, la persona confirma que descargó una copia de seguridad (si ya
    tiene bóveda), que la guardó fuera de esa carpeta y que cerró la aplicación. No se lee ni se toca `datos/`.
-2. **F-160, ocultar la terminal.** La ficha se envió a `secrets_planning` el 2026-11-30; falta el plan y su
-   aprobación. El apagado automático al cerrar la última pestaña y el botón «Apagar SecretVault» son una
-   recomendación **no aprobada**. Falta verificar si el ejecutable de Windows puede ocultar la consola compilando en
-   Linux, como hace el release. Hoy **cerrar el navegador no cierra la aplicación**.
+
+**F-160 (abrir en Windows sin terminal)** está implementado según su [plan](plans/2026-11-30-f160-sin-terminal.md);
+se publicará con la próxima versión. **Al llevar esa versión a la aplicación diaria**, el puerto (3410) y la carpeta
+`datos/` que hoy fija su lanzador `.cmd` deben estar en un `.env` junto al ejecutable (`PORT` y `SV_DATA_DIR` con la
+ruta completa) si se va a abrir con doble clic. Sin eso usaría `data/` y el puerto 3000. No copiar `.env.example`
+entero: su `SV_PUBLIC_DIR` impide arrancar.
 
 ## Pendientes sin planificar
 
@@ -84,6 +86,7 @@ Rutas relativas al Escritorio del equipo (Windows).
 - No tocar el contenedor `secretvault` ni el volumen `secretos_project_secretvault-data`. Quedan contenedores,
   volúmenes e imágenes de pruebas (nombres que empiezan por `svprueba`, `svensayo`, `svdatos`, `svrestaura`,
   `svviejo`, `svupdtest` o `svtest`): revisarlos con la persona antes de borrar nada.
+- El ejecutable de Windows abre el navegador al arrancar: probarlo siempre con datos desechables.
 - El puerto 3000 lo usa otro proyecto. Para instancias desechables usar 3500 o superior, comprobando que esté
   libre, con `SV_DATA_DIR` en una carpeta temporal y `SV_UPDATE_CHECK=false`. Para dos bóvedas a la vez usar
   `127.0.0.1` y `localhost`: así no comparten cookies. Al detener un proceso, comprobar antes que sea el propio.

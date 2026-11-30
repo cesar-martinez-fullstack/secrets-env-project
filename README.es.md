@@ -73,6 +73,21 @@ docker compose up -d --build
 Los datos viven en el volumen Docker `secretvault-data`. Respáldalo como cualquier archivo sensible.
 `docker compose down` conserva los datos; `docker compose down -v` **borra la bóveda**.
 
+### Ejecutable de Windows
+
+Descarga el paquete `windows-x64` de la [página de versiones](https://github.com/cesar-martinez-fullstack/secrets-env-project/releases),
+descomprímelo y haz doble clic en `secretvault.exe`. No aparece ninguna terminal: se abre tu navegador. Esto vale
+para las versiones posteriores a la 0.6.0.
+
+- **Apagar:** botón «Apagar SecretVault», también con la bóveda bloqueada. Además se apaga sola entre 3 y 4 minutos
+  después de cerrar la última pestaña. Si el navegador duerme la pestaña en segundo plano, ocurre lo mismo: basta
+  con abrirla otra vez.
+- **Abrirla dos veces** no la duplica: abre otra pestaña.
+- **Configuración** (puerto, carpeta de datos): en un archivo `.env` junto a `secretvault.exe`; sin él, los datos
+  quedan en `data/` junto al ejecutable. Escribe solo las líneas que quieras cambiar: `.env.example` está pensado
+  para ejecutar desde el código y su `SV_PUBLIC_DIR` impediría arrancar al ejecutable.
+- **Registros:** `logs/secretvault.log`. Si no puede arrancar, una ventana explica el motivo.
+
 ### Desde el código (Bun)
 
 Requiere [Bun](https://bun.sh) ≥ 1.4.

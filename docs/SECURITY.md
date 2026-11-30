@@ -111,6 +111,13 @@ loopback, y el servidor rechaza cualquier `Host`/`Origin` ajeno (anti DNS-rebind
 14. **Color propio (ADR-0015):** además de los acentos predefinidos se admite solo `#rrggbb` en minúsculas, validado
     en el API y al releer el archivo de ajustes; sustituye a lo dicho en el punto 10 sobre la lista cerrada.
 
+15. **Modo escritorio (ADR-0016):** solo en el ejecutable de Windows (o con `SV_DESKTOP=true`) existen
+    `POST /api/app/presence` y `POST /api/app/shutdown`, públicas a propósito. No devuelven datos, el latido no
+    prolonga ninguna sesión y `hostGuard` y `originGuard` impiden que las llame una web ajena. **Límite:** un
+    programa de este equipo puede apagar la aplicación (ya podía terminar el proceso) o mantenerla en marcha con
+    latidos. Al apagarse, las claves en RAM se descartan y la bóveda queda bloqueada. El texto de las ventanas de
+    aviso no incluye datos de la bóveda ni se interpola en ningún comando.
+
 ## Checklist de revisión (para cada PR que toque auth/crypto/rutas)
 
 1. ¿Nueva ruta? → actualizar `ROUTE_MANIFEST` + decidir si es pública (revisión).
