@@ -107,10 +107,10 @@ Pedido tras usar la 0.5.0 (2026-11-29). En lo que sigue, «carpeta» es lo que h
 | ID    | Funcionalidad                                                                                                                                                       | Estado      | Versión |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
 | F-160 | Abrir la aplicación sin que se vea una terminal                                                                                                                     | Planeado    | —       |
-| F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | En revisión | —       |
-| F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | En revisión | —       |
-| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | Planeado    | —       |
-| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | Planeado    | —       |
+| F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | Hecho       | —       |
+| F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | Hecho       | —       |
+| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | En revisión | —       |
+| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | En revisión | —       |
 | F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | Planeado    | —       |
 | F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | Planeado    | —       |
 | F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | Planeado    | —       |

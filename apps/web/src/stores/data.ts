@@ -141,10 +141,11 @@ export const useDataStore = defineStore('data', () => {
     await refreshEnvironments();
   }
 
-  async function addEnvironment(projectId: number, name: string): Promise<void> {
+  /** Con `open` en falso la persona sigue donde está: ya se ha ido a otra parte. */
+  async function addEnvironment(projectId: number, name: string, open = true): Promise<void> {
     const created = await api.createEnvironment(projectId, name);
     await refreshEnvironments();
-    activeEnvId.value = created.id;
+    if (open) activeEnvId.value = created.id;
   }
 
   async function renameEnvironment(id: number, name: string): Promise<void> {
