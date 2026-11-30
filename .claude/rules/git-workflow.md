@@ -5,7 +5,7 @@ Referencia completa: [docs/GIT_WORKFLOW.md](../../docs/GIT_WORKFLOW.md).
 ## Ejecutar Git a través de WSL
 
 ```bash
-wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/sv-work && git status'
+wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/secretos_project && git status'
 ```
 
 - Credenciales de GitHub (`gh auth`) y push: **solo en WSL**.

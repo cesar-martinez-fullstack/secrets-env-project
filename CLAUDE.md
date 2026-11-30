@@ -117,7 +117,7 @@ web ──HTTP──► api ──► core ──► shared
 Repositorio público: <https://github.com/cesar-martinez-fullstack/secrets-env-project>.
 Flujo completo en [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) y `.claude/rules/git-workflow.md`.
 
-- **Usar WSL para todo lo que hable con GitHub** (`wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/sv-work && git …'`).
+- **Usar WSL para todo lo que hable con GitHub** (`wsl.exe bash -lc 'cd /mnt/c/Users/<usuario>/Desktop/secretos_project && git …'`).
   La cuenta de Git de Windows apunta a otro repositorio; las credenciales correctas (`gh` como
   `cesar-martinez-fullstack`) están en WSL. La identidad local del repo es el correo _noreply_ de
   GitHub; **nunca** usar el correo de trabajo.

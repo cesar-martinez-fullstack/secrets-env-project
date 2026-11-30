@@ -1,7 +1,7 @@
 # Trabajo con agentes
 
-Cada agente es un chat de Claude Code distinto. Todos se abren en la **misma carpeta del repositorio**, la que
-contiene este archivo y está al día con `develop` (ver [HANDOFF.md](HANDOFF.md#carpetas)).
+Cada agente es un chat de Claude Code distinto. Todos se abren en la carpeta del proyecto, `secretos_project`
+(ver [HANDOFF.md](HANDOFF.md#carpetas)).
 
 ## Agentes
 
