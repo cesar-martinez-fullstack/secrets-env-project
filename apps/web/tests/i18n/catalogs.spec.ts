@@ -40,7 +40,7 @@ describe('translate', () => {
 
   it('should fill the placeholders', () => {
     expect(translate('en', 'projectForm.createdBody', { name: 'Shop' })).toBe(
-      '«Shop» is ready to group environments.',
+      '«Shop» is ready to group folders.',
     );
   });
 

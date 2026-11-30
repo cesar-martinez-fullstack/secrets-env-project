@@ -1,6 +1,14 @@
 import type { secrets as base } from '../es/secrets';
 
 export const secrets: Record<keyof typeof base, string> = {
+  'quickAdd.label': 'Quickly create a secret',
+  'quickAdd.name': 'Key',
+  'quickAdd.namePlaceholder': 'Key (e.g. API_KEY)',
+  'quickAdd.value': 'Value',
+  'quickAdd.create': 'Create',
+  'quickAdd.created': 'Created',
+  'quickAdd.invalidName':
+    'Keys allow unaccented letters, numbers, dashes and dots, with no spaces. They must start with a letter or _.',
   'secretForm.titleEdit': 'Edit «{name}»',
   'secretForm.titleNew': 'New secret',
   'secretForm.name': 'Variable name',
@@ -23,13 +31,13 @@ export const secrets: Record<keyof typeof base, string> = {
   'secretForm.updatedTitle': 'Secret updated',
   'secretForm.createdTitle': 'Secret created',
   'secretForm.savedBody': '{name} was saved encrypted.',
-  'secretForm.noEnvTitle': 'No environment',
-  'secretForm.noEnvBody': 'Create an environment first.',
+  'secretForm.noEnvTitle': 'No folder',
+  'secretForm.noEnvBody': 'Create a folder first.',
   'secretForm.saveFailed': 'Could not save',
 
   'export.button': 'Export',
   'export.selection': 'Export selection ({count})',
-  'export.nothing': 'There are no secrets to export in this environment',
+  'export.nothing': 'There are no secrets to export in this folder',
   'export.env': '.env file',
   'export.envHint': 'Standard dotenv format',
   'export.csv': 'CSV sheet',

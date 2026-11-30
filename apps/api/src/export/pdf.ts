@@ -64,7 +64,7 @@ export function buildPdfExport(options: PdfExportOptions): Uint8Array {
       color: [1, 1, 1],
     });
     page.lines.push({
-      text: `Ambiente: ${options.environmentName}`,
+      text: `Carpeta: ${options.environmentName}`,
       x: MARGIN,
       y: PAGE_H - 52,
       font: 'F1',
@@ -118,7 +118,7 @@ export function buildPdfExport(options: PdfExportOptions): Uint8Array {
 
   if (options.entries.length === 0) {
     current.lines.push({
-      text: 'No hay secretos en este ambiente.',
+      text: 'No hay secretos en esta carpeta.',
       x: NAME_X,
       y: y - 24,
       font: 'F1',

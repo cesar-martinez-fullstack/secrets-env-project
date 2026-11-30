@@ -13,6 +13,7 @@ import { createApp } from '../../src/app';
 import { loadConfig } from '../../src/config';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { InMemorySessionStore } from '../../src/session-store';
+import { addFirstFolder } from '../helpers/first-folder';
 import { makeTestConfig } from '../helpers/test-config';
 
 const PASSWORD = 'PerimeterSuite2026!';
@@ -41,6 +42,7 @@ beforeAll(async () => {
 
   const res = await json('/api/vault/setup', { masterPassword: PASSWORD });
   cookie = `sv_session=${/sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')![1]}`;
+  await addFirstFolder(app, res);
 });
 
 afterAll(() => {

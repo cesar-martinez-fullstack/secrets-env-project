@@ -89,7 +89,7 @@ describe('API integration — ciclo de vida completo', () => {
     expect(await json(res)).toMatchObject({ error: { code: 'VAULT_LOCKED' } });
   });
 
-  it('POST /api/vault/setup crea la bóveda, el ambiente Local y la cookie de sesión', async () => {
+  it('POST /api/vault/setup crea la bóveda y la cookie de sesión', async () => {
     const res = await post('/api/vault/setup', { masterPassword: PASSWORD }, false);
     expect(res.status).toBe(201);
     const body = await json<{ ok: boolean; recoveryKey: string }>(res);
@@ -115,23 +115,23 @@ describe('API integration — ciclo de vida completo', () => {
     expect(await json(res)).toMatchObject({ error: { code: 'VAULT_ALREADY_INITIALIZED' } });
   });
 
-  it('GET /api/projects lista el proyecto General con su ambiente Local', async () => {
+  it('should start with the default project and no folders', async () => {
     const res = await get('/api/projects');
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    const projects = await json<{ id: number; name: string; environmentCount: number }[]>(res);
-    expect(projects).toEqual([
-      expect.objectContaining({ id: 1, name: 'General', environmentCount: 1 }),
+    expect(await json(res)).toEqual([
+      expect.objectContaining({ id: 1, name: 'General', environmentCount: 0 }),
     ]);
+    expect(await json(await get('/api/environments'))).toEqual([]);
   });
 
-  it('GET /api/environments lista el ambiente Local dentro del proyecto General', async () => {
-    const res = await get('/api/environments');
-    expect(res.status).toBe(200);
-    const envs =
-      await json<{ id: number; projectId: number; name: string; secretCount: number }[]>(res);
+  it('GET /api/environments lista la carpeta creada dentro del proyecto General', async () => {
+    expect((await post('/api/environments', { projectId: 1, name: 'Local' })).status).toBe(201);
+    const envs = await json<{ id: number; projectId: number; name: string; secretCount: number }[]>(
+      await get('/api/environments'),
+    );
     expect(envs).toHaveLength(1);
-    expect(envs[0]).toMatchObject({ projectId: 1, name: 'Local', secretCount: 0 });
+    expect(envs[0]).toMatchObject({ id: 1, projectId: 1, name: 'Local', secretCount: 0 });
   });
 
   it('POST /api/environments crea ambientes en un proyecto y valida duplicados dentro de él', async () => {

@@ -11,6 +11,17 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Added
+
+- Create secrets without opening a window: type the key and the value above the list and press Enter or
+  «Crear». The cursor goes back to the key, ready for the next one. The «Nuevo» button is still there.
+
+### Changed
+
+- What the app called "environments" are now **folders**, and no names such as Local or Production are suggested:
+  name them however you like.
+- A new vault starts with no folders; the "Local" one is no longer created. Existing vaults are not changed.
+
 ## [0.5.0] - 2026-11-29
 
 Upgrading from 0.4.0 needs no data migration. As with any update, download a backup first.

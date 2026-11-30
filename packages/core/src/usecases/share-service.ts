@@ -173,7 +173,7 @@ export class ShareService {
     const result = this.resultOf(project, tally);
     await this.deps.audit.record(
       'share.imported',
-      `Archivo compartido importado en el proyecto «${project.name}»: ${result.environmentCount} ambiente(s), ${result.importedCount} nuevo(s), ${result.updatedCount} actualizado(s), ${result.skippedCount} omitido(s).`,
+      `Archivo compartido importado en el proyecto «${project.name}»: ${result.environmentCount} carpeta(s), ${result.importedCount} nuevo(s), ${result.updatedCount} actualizado(s), ${result.skippedCount} omitido(s).`,
     );
     return result;
   }
@@ -268,7 +268,7 @@ export class ShareService {
       const data = await crypto.encrypt(shareKey, JSON.stringify(payload), shareAad(iterations));
       await this.deps.audit.record(
         'share.exported',
-        `Paquete para compartir generado del proyecto «${payload.project}»: ${payload.environments.length} ambiente(s), ${countSecrets(payload)} secreto(s).`,
+        `Paquete para compartir generado del proyecto «${payload.project}»: ${payload.environments.length} carpeta(s), ${countSecrets(payload)} secreto(s).`,
       );
       return {
         content: serializeShareEnvelope({ iterations, salt, data }),

@@ -97,7 +97,7 @@ export function validateEnvironmentName(name: string): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const trimmed = name.trim();
   if (trimmed.length === 0) {
-    issues.push({ field: 'name', message: 'El nombre del ambiente es obligatorio.' });
+    issues.push({ field: 'name', message: 'El nombre de la carpeta es obligatorio.' });
     return issues;
   }
   if (trimmed.length > MAX_ENVIRONMENT_NAME_LENGTH) {

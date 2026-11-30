@@ -12,7 +12,6 @@ export const SESSION_COOKIE = 'sv_session' as const;
 export const MASKED_VALUE = '••••••••' as const;
 
 /** Ambiente creado por defecto al inicializar la bóveda. */
-export const DEFAULT_ENVIRONMENT_NAME = 'Local' as const;
 
 /** Límites de la contraseña maestra. */
 export const MASTER_PASSWORD_MIN = 10;
@@ -26,7 +25,7 @@ export const MAX_IMPORT_ENTRIES = 2_000;
 export const MAX_ENVIRONMENT_NAME_LENGTH = 40;
 export const MAX_PROJECT_NAME_LENGTH = 40;
 
-/** Proyecto que agrupa los ambientes cuando no se elige otro. */
+/** Proyecto que agrupa las carpetas cuando no se elige otro. */
 export const DEFAULT_PROJECT_NAME = 'General' as const;
 export const MAX_SECRET_NAME_LENGTH = 100;
 
