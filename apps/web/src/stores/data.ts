@@ -16,6 +16,7 @@ import type {
 } from '@secretvault/shared';
 import { api, type ListSecretsParams } from '@/lib/api';
 import { PAGE_SIZE, isPaged, lastPage } from '@/lib/pagination';
+import { copyName } from '@/lib/copy-name';
 import { useSortStore } from '@/stores/sort';
 
 export const useDataStore = defineStore('data', () => {
@@ -160,6 +161,22 @@ export const useDataStore = defineStore('data', () => {
     await refreshSecrets();
   }
 
+  /** Copia la carpeta con un nombre libre en el destino y la abre. */
+  async function copyFolder(
+    sourceId: number,
+    projectId: number,
+    label: string,
+  ): Promise<EnvironmentDto> {
+    const source = environments.value.find((folder) => folder.id === sourceId);
+    const taken = environmentsOf(projectId).map((folder) => folder.name);
+    const name = copyName(source?.name ?? '', taken, label);
+    const created = await api.copyEnvironment(sourceId, { projectId, name });
+    await refreshEnvironments();
+    query.value = '';
+    activeEnvId.value = created.id;
+    return created;
+  }
+
   async function deleteEnvironment(id: number): Promise<void> {
     await api.deleteEnvironment(id);
     if (activeEnvId.value === id) activeEnvId.value = null;
@@ -270,6 +287,7 @@ export const useDataStore = defineStore('data', () => {
     addEnvironment,
     renameEnvironment,
     moveEnvironment,
+    copyFolder,
     deleteEnvironment,
     addSecret,
     updateSecret,

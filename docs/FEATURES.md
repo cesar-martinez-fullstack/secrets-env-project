@@ -109,11 +109,11 @@ Pedido tras usar la 0.5.0 (2026-11-29). En lo que sigue, «carpeta» es lo que h
 | F-160 | Abrir la aplicación sin que se vea una terminal                                                                                                                     | Planeado    | —       |
 | F-161 | Alta rápida de secretos: campos de clave y valor a la vista; se crea con Enter o con el botón «Crear» y queda listo para el siguiente. El botón «Nuevo» se mantiene | Hecho       | —       |
 | F-162 | Sin ambientes sugeridos: al crear un proyecto no se proponen nombres como Local, QA o Production; la carpeta se llama como se quiera                                | Hecho       | —       |
-| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | En revisión | —       |
-| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | En revisión | —       |
-| F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | Planeado    | —       |
-| F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | Planeado    | —       |
-| F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | Planeado    | —       |
+| F-163 | Crear carpetas en línea, como en VS Code: aparece el cursor en la barra lateral, Enter crea y Escape cancela, sin ventana emergente                                 | Hecho       | —       |
+| F-164 | Renombrar con F2 la carpeta o el proyecto seleccionado, en línea (Enter guarda, Escape cancela), sin pasar por el icono de editar                                   | Hecho       | —       |
+| F-165 | Arrastrar carpetas de un proyecto a otro                                                                                                                            | En revisión | —       |
+| F-166 | Duplicar una carpeta con sus secretos                                                                                                                               | En revisión | —       |
+| F-167 | Copiar y pegar carpetas, en el mismo proyecto o en otro                                                                                                             | En revisión | —       |
 
 Notas para cuando se construyan:
 
@@ -122,11 +122,11 @@ Notas para cuando se construyan:
 - **F-162:** «ambiente» pasa a llamarse «carpeta» en la interfaz, los mensajes y las exportaciones (los nombres
   internos y el formato JSON no cambian). Las bóvedas nuevas ya no crean `Local`.
 - **F-163 y F-164:** alcanzables también con teclado y con los iconos actuales, sin depender solo de F2.
-- **F-165:** ya se puede mover desde un diálogo (F-124); falta el arrastre y conservar una alternativa sin ratón. Los
-  nombres no se pueden repetir dentro de un proyecto, así que hay que resolver el choque en el destino.
-- **F-166 y F-167:** cada valor y nota va cifrado ligado a su carpeta, así que copiar exige descifrar y cifrar de
-  nuevo en el servidor, en una sola transacción y con registro en la auditoría. Requiere revisión de seguridad.
-- **Por decidir:** si hacen falta carpetas dentro de carpetas (hoy no existen y cambiarían el modelo de datos).
+- **F-165:** soltar sobre un proyecto mueve; con Ctrl (u Opción), copia. El diálogo de mover (F-124) sigue para quien no
+  usa ratón. Si el nombre ya existe en el destino no se mueve nada y se pide renombrar.
+- **F-166 y F-167:** cada valor y nota va cifrado ligado a su carpeta, así que el servidor descifra y cifra de nuevo
+  en una sola transacción, auditada. La carpeta copiada se recuerda solo en la pestaña y se olvida al bloquear.
+- No hay carpetas dentro de carpetas: se decidió que basta con varias carpetas por proyecto.
 
 ### Orden propuesto
 
