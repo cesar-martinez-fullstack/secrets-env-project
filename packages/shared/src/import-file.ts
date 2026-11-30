@@ -2,7 +2,7 @@ import { MAX_SECRET_NOTE_LENGTH } from './constants';
 import { parseEnvContent } from './parse-env';
 import { readPostmanDocument } from './postman-import';
 import type { PostmanDocument, PostmanKind } from './postman-import';
-import { validateSecretName, validateSecretValue } from './validation';
+import { validateImportedValue, validateSecretName } from './validation';
 
 export interface ImportEntry {
   name: string;
@@ -25,7 +25,6 @@ export interface ParsedImportFile {
 export interface PostmanSummary {
   kind: PostmanKind;
   name: string | null;
-  skippedEmpty: number;
   skippedDisabled: number;
 }
 
@@ -39,7 +38,7 @@ export function detectImportFormat(fileName: string): ImportFileFormat {
 export function isValidImportEntry(entry: ImportEntry): boolean {
   return (
     validateSecretName(entry.name).length === 0 &&
-    validateSecretValue(entry.value).length === 0 &&
+    validateImportedValue(entry.value).length === 0 &&
     (entry.note?.length ?? 0) <= MAX_SECRET_NOTE_LENGTH
   );
 }
@@ -165,18 +164,16 @@ function asRawEntry(item: unknown): RawEntry | null {
   return { name, value, note: normalizeNote(note) };
 }
 
-/** SecretVault no admite valores vacíos: esas variables se omiten, igual que las desactivadas. */
+/** Las variables desactivadas en Postman se omiten; las que no tienen valor se conservan. */
 function parsePostman({ kind, name, variables, malformed }: PostmanDocument): ParsedImportFile {
   const enabled = variables.filter((variable) => !variable.disabled);
-  const filled = enabled.filter((variable) => variable.value.length > 0);
   const result = collect(
     'json',
-    filled.map((variable) => ({ name: variable.name, value: variable.value, note: null })),
+    enabled.map((variable) => ({ name: variable.name, value: variable.value, note: null })),
     malformed,
   );
   const skippedDisabled = variables.length - enabled.length;
-  const skippedEmpty = enabled.length - filled.length;
-  return { ...result, postman: { kind, name, skippedEmpty, skippedDisabled } };
+  return { ...result, postman: { kind, name, skippedDisabled } };
 }
 
 function parseJson(text: string): ParsedImportFile {

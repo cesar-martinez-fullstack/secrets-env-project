@@ -1,9 +1,12 @@
 import type { ValidationIssue } from './validation';
 
 export const ACCENTS = ['indigo', 'blue', 'teal', 'emerald', 'violet', 'rose', 'orange'] as const;
-export type Accent = (typeof ACCENTS)[number];
+export type AccentPreset = (typeof ACCENTS)[number];
+/** Un color propio, siempre `#rrggbb` en minúsculas. */
+export type CustomAccent = `#${string}`;
+export type Accent = AccentPreset | CustomAccent;
 
-export const THEME_MODES = ['light', 'dark', 'system'] as const;
+export const THEME_MODES = ['light', 'dark'] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
 export const APP_NAME_MAX_LENGTH = 40;
@@ -17,11 +20,17 @@ export interface Appearance {
 export const DEFAULT_APPEARANCE: Appearance = {
   appName: 'SecretVault',
   accent: 'indigo',
-  defaultTheme: 'system',
+  defaultTheme: 'light',
 };
 
+// Se muestra antes de desbloquear: el formato estricto impide colar CSS por este campo.
+const HEX_COLOR = /^#[0-9a-f]{6}$/;
+
+export const isCustomAccent = (value: unknown): value is CustomAccent =>
+  typeof value === 'string' && HEX_COLOR.test(value);
+
 export const isAccent = (value: unknown): value is Accent =>
-  (ACCENTS as readonly unknown[]).includes(value);
+  (ACCENTS as readonly unknown[]).includes(value) || isCustomAccent(value);
 
 export const isThemeMode = (value: unknown): value is ThemeMode =>
   (THEME_MODES as readonly unknown[]).includes(value);

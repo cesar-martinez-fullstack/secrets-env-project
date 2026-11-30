@@ -9,7 +9,7 @@ import {
   validateProjectName,
   validateSecretName,
   validateSecretNote,
-  validateSecretValue,
+  validateImportedValue,
   validateSharePassphrase,
 } from '@secretvault/shared';
 import type { ShareEnvironment, ShareSecret, SharePayload } from '@secretvault/shared';
@@ -19,6 +19,7 @@ import type {
   ProjectRepository,
   SecretRepository,
 } from '../ports/repositories';
+import { keepsExisting } from '../domain/import-policy';
 import { secretNoteAad, secretValueAad, shareAad } from '../ports/crypto';
 import type { VaultCryptoService } from '../ports/crypto';
 import type { UnitOfWork } from '../ports/transaction';
@@ -315,7 +316,7 @@ export class ShareService {
       const nameKey = normalized(secret.name);
       const valid =
         validateSecretName(secret.name).length === 0 &&
-        validateSecretValue(secret.value).length === 0 &&
+        validateImportedValue(secret.value).length === 0 &&
         validateSecretNote(secret.note ?? '').length === 0 &&
         !names.has(nameKey);
       names.add(nameKey);
@@ -392,7 +393,7 @@ export class ShareService {
   ): Promise<void> {
     const { secrets } = this.deps;
     const existing = await secrets.findByName(environmentId, secret.name.trim());
-    if (existing && !context.overwrite) {
+    if (existing && keepsExisting(context.overwrite, secret.value)) {
       context.tally.skipped++;
       return;
     }

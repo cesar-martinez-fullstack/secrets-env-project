@@ -11,6 +11,37 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
+Upgrading from 0.4.0 needs no data migration. As with any update, download a backup first.
+
+### Added
+
+- Pick any accent color, with a live preview. Very light colors are darkened a little so button text stays
+  readable.
+- Flags on the language choice of the first-run wizard, and icons on the logo and file buttons and on each step
+  of the guided tour.
+
+### Changed
+
+- Variables that arrive without a value are no longer dropped. The import preview says how many there are and
+  lets you choose to import their names too (off by default); they show as "No value" until you fill them in.
+  An empty value never replaces one you already have, neither when importing nor from a shared file.
+- Clicking anywhere free on a secret's row or card now selects or unselects it, not only its checkbox.
+- The default theme is now light and the "Automatic" option is gone; if you had it, you will see the light theme
+  until you choose dark.
+- Technical encryption notes were removed from the unlock screen, the sidebar, the environment header and the
+  vault-created notice.
+
+### Fixed
+
+- Importing an exported `.env` file could silently alter values: quotes (including JSON) came back with added
+  backslashes and only the first line of a multi-line value survived. Files exported earlier with quotes now import
+  correctly; multi-line values from those older files must be exported again.
+- Clicking around the secret list could leave a text cursor, as if it were editable.
+- The shared-file passphrase fields now ask the browser and password managers not to fill them in, after one
+  appeared already filled.
+
 ## [0.4.0] - 2026-11-28
 
 Version 0.3.0 was never published (it has no tag or release), so this one includes everything since 0.2.0.
@@ -160,6 +191,7 @@ First public release.
   (`synchronous=FULL`) and secure deletion.
 - Container runs as a non-root user from pinned base images.
 
-[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.2.0...v0.4.0
 [0.2.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/releases/tag/v0.2.0

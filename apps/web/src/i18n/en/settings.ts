@@ -50,7 +50,7 @@ export const settings: Record<keyof typeof base, string> = {
     'Used by anyone who has not yet picked a theme with the button in the top bar.',
   'settings.theme.light': 'Light',
   'settings.theme.dark': 'Dark',
-  'settings.theme.system': 'Automatic',
+  'settings.accentCustom': 'Pick another color',
   'settings.accent.indigo': 'Indigo',
   'settings.accent.blue': 'Blue',
   'settings.accent.teal': 'Teal',

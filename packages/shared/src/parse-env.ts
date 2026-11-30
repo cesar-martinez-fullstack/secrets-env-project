@@ -38,13 +38,7 @@ export function parseEnvContent(content: string): ParseEnvResult {
     const name = line.slice(0, eqIndex).trim();
     let value = line.slice(eqIndex + 1).trim();
 
-    // Comillas envolventes
-    if (
-      (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
-      (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
-    ) {
-      value = value.slice(1, -1);
-    }
+    value = unquote(value);
 
     if (!/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(name)) {
       result.invalidLines++;
@@ -83,11 +77,26 @@ export function stringifyEnv(entries: ParsedEnvEntry[], options: StringifyEnvOpt
   return parts.join('\n') + '\n';
 }
 
+const ONLY_KNOWN_ESCAPES = /^(?:[^\\]|\\[\\"nr])*$/;
+const ESCAPED: Record<string, string> = { '\\': '\\\\', '"': '\\"', '\n': '\\n', '\r': '\\r' };
+const UNESCAPED: Record<string, string> = { '\\\\': '\\', '\\"': '"', '\\n': '\n', '\\r': '\r' };
+
+function isWrappedIn(value: string, quote: string): boolean {
+  return value.length >= 2 && value.startsWith(quote) && value.endsWith(quote);
+}
+
+function unquote(value: string): string {
+  if (isWrappedIn(value, "'")) return value.slice(1, -1);
+  if (!isWrappedIn(value, '"')) return value;
+  const inner = value.slice(1, -1);
+  // Con cualquier otra barra invertida se deja literal: así no se rompe una ruta de Windows escrita a mano.
+  if (!ONLY_KNOWN_ESCAPES.test(inner)) return inner;
+  return inner.replace(/\\[\\"nr]/g, (sequence) => UNESCAPED[sequence]!);
+}
+
 function formatEnvValue(value: string): string {
-  // Solo citamos cuando es necesario para que el round-trip sea fiel.
-  if (value.length === 0) return '';
-  if (/^\s|\s$|[#'"\n\r=]/.test(value)) {
-    return `"${value.replace(/([\\"])/g, '\\$1')}"`;
-  }
-  return value;
+  if (!/^\s|\s$|[#'"\n\r=]/.test(value)) return value;
+  // Entre comillas simples todo es literal para cualquier lector de dotenv, no solo para este.
+  if (/["\\]/.test(value) && !/['\n\r]/.test(value)) return `'${value}'`;
+  return `"${value.replace(/[\\"\n\r]/g, (character) => ESCAPED[character]!)}"`;
 }

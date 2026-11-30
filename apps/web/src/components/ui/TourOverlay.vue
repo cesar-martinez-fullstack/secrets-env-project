@@ -1,11 +1,22 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { placeCard, targetSelector } from '@/lib/tour';
-import type { Box, Point } from '@/lib/tour';
+import type { Box, Point, TourStepId } from '@/lib/tour';
+import AppIcon from '@/components/AppIcon.vue';
+import type { IconName } from '@/components/icons';
 import { useI18n } from '@/i18n/use-i18n';
 import { useTourStore } from '@/stores/tour';
 
 const HIGHLIGHT_PADDING = 6;
+
+const STEP_ICONS: Record<TourStepId, IconName> = {
+  sidebar: 'folder-open',
+  'new-secret': 'plus',
+  search: 'search',
+  import: 'upload',
+  export: 'download',
+  security: 'shield',
+};
 
 const tour = useTourStore();
 const { t } = useI18n();
@@ -103,9 +114,16 @@ const ghostButton =
         </p>
         <h2
           id="tour-title"
-          class="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
+          class="flex items-center gap-2.5 text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
           data-testid="tour-title"
         >
+          <span
+            v-if="tour.current"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300"
+            data-testid="tour-icon"
+          >
+            <AppIcon :name="STEP_ICONS[tour.current]" :size="17" />
+          </span>
           {{ t(`tour.${tour.current}.title`) }}
         </h2>
         <p class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">

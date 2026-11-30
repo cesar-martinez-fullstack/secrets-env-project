@@ -41,7 +41,7 @@ La versión indica en qué release llega o llegará; el historial detallado est�
 | ID    | Funcionalidad                                                                                           | Estado | Versión |
 | ----- | ------------------------------------------------------------------------------------------------------- | ------ | ------- |
 | F-020 | Historial de auditoría local (sin valores de secretos)                                                  | Hecho  | 0.1.0   |
-| F-021 | Tema claro, oscuro o del sistema, sin parpadeo al cargar                                                | Hecho  | 0.1.0   |
+| F-021 | Tema claro (por defecto) u oscuro, sin parpadeo al cargar                                               | Hecho  | 0.1.0   |
 | F-150 | Botón «Comprobar actualizaciones» en Ajustes: informa si hay versión nueva y cómo instalarla (ADR-0010) | Hecho  | 0.2.0   |
 
 ## Despliegue
@@ -93,6 +93,8 @@ El resto del backlog (backup y restauración, borrado automático del portapapel
 | F-137 | Tour guiado tras crear la bóveda: crear y revelar secretos, buscar, importar, exportar, proyectos y seguridad                                           | Hecho  | 0.2.0   |
 | F-138 | Registro (logs) estructurado del API: JSON con nivel, id de petición y valores sensibles redactados; el nivel se edita en Ajustes (depende de F-132)    | Hecho  | 0.4.0   |
 | F-139 | Auditoría: retención configurable y vaciado del historial desde Ajustes (pide contraseña)                                                               | Hecho  | 0.2.0   |
+| F-143 | Importar variables sin valor si se pide, marcadas «Sin valor» para llenarlas después; nunca reemplazan una existente                                    | Hecho  | 0.5.0   |
+| F-144 | Color de acento propio con vista previa, oscurecido si hace falta para que se lea (ADR-0015)                                                            | Hecho  | 0.5.0   |
 
 Los ajustes son **por instancia** (quien tiene la bóveda abierta los administra, sin roles) y se guardan fuera de
 la bóveda, en la carpeta de datos, para poder leerse antes de desbloquear. El logo solo admite imágenes

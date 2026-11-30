@@ -18,6 +18,7 @@ const { t, describeError } = useI18n();
 
 const content = ref('');
 const fileName = ref('');
+const fileInput = ref<HTMLInputElement | null>(null);
 const passphrase = ref('');
 const preview = ref<SharePreviewDto | null>(null);
 const destination = ref<number | null>(null);
@@ -135,11 +136,27 @@ const primaryButton =
       <div v-if="!preview" class="space-y-4">
         <div>
           <label for="share-file" class="label-text">{{ t('shareImport.file') }}</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2"
+              :class="secondaryButton"
+              data-testid="share-choose-file"
+              @click="fileInput?.click()"
+            >
+              <AppIcon name="folder-open" :size="16" />
+              {{ t('shareImport.chooseFile') }}
+            </button>
+            <span class="min-w-0 truncate text-xs text-zinc-500" data-testid="share-file-name">
+              {{ fileName || t('shareImport.noFile') }}
+            </span>
+          </div>
           <input
             id="share-file"
+            ref="fileInput"
             type="file"
             accept=".svshare,application/json"
-            class="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-indigo-700 dark:text-zinc-400 dark:file:bg-indigo-950 dark:file:text-indigo-300"
+            class="hidden"
             @change="pickFile"
           />
         </div>
@@ -151,7 +168,10 @@ const primaryButton =
             id="share-import-passphrase"
             v-model="passphrase"
             type="password"
-            autocomplete="off"
+            autocomplete="new-password"
+            data-1p-ignore
+            data-lpignore="true"
+            :placeholder="t('shareImport.passphrasePlaceholder')"
             class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-950"
             @keydown.enter.prevent="openPackage"
           />

@@ -46,6 +46,7 @@ export function secretRoutes(container: Container): Hono<AppEnv> {
     projectName: s.projectName,
     name: s.name,
     maskedValue: s.maskedValue,
+    hasValue: s.hasValue,
     hasNote: s.hasNote,
     importedAt: s.importedAt?.toISOString() ?? null,
     position: s.position,

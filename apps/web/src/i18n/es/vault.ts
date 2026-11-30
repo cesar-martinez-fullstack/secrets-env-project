@@ -33,7 +33,7 @@ export const vault = {
   'vault.error': 'Error',
   'vault.resultsFor': 'Resultados para',
   'vault.searchingAll': 'Buscando entre todos los ambientes',
-  'vault.envSummary': '{count} secreto(s) · cifrado AES-256-GCM',
+  'vault.envSummary': '{count} secreto(s)',
   'vault.title': 'Bóveda',
   'vault.import': 'Importar',
   'vault.new': 'Nuevo',

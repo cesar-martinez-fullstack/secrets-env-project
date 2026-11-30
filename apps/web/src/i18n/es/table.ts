@@ -14,6 +14,8 @@ export const table = {
   'table.edit': 'Editar secreto',
   'table.delete': 'Eliminar secreto',
   'table.select': 'Seleccionar {name}',
+  'table.noValue': 'Sin valor',
+  'table.noValueTitle': 'Se importó sin valor: edítalo para añadirlo',
   'table.selectAll': 'Seleccionar todos',
   'table.selectPage': 'Seleccionar esta página',
   'table.pagesLabel': 'Páginas de secretos',

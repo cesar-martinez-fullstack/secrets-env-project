@@ -65,6 +65,11 @@ export function validateSecretName(name: string): ValidationIssue[] {
   return issues;
 }
 
+/** Lo que llega de un archivo puede venir sin valor (queda pendiente de rellenar). */
+export function validateImportedValue(value: string): ValidationIssue[] {
+  return value.length === 0 ? [] : validateSecretValue(value);
+}
+
 export function validateSecretValue(value: string): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   if (value.length === 0) {

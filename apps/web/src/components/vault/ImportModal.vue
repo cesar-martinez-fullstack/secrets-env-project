@@ -47,6 +47,7 @@ watch(
     if (!open) return;
     clearFile();
     overwrite.value = false;
+    includeEmpty.value = false;
   },
 );
 
@@ -91,11 +92,20 @@ const jsonTokens = computed(() =>
   formattedJson.value === null ? [] : tokenizeJson(formattedJson.value),
 );
 
+const includeEmpty = ref(false);
+const emptyCount = computed(
+  () => parsed.value?.entries.filter((entry) => entry.value === '').length ?? 0,
+);
+const chosenEntries = computed(() => {
+  const entries = parsed.value?.entries ?? [];
+  return includeEmpty.value ? entries : entries.filter((entry) => entry.value !== '');
+});
+
 const preview = computed(() => {
   if (!parsed.value) return null;
   const { entries, invalid, duplicates, unreadable } = parsed.value;
   return {
-    valid: entries.length,
+    valid: chosenEntries.value.length,
     invalid,
     duplicates,
     unreadable,
@@ -105,7 +115,7 @@ const preview = computed(() => {
 
 const canSubmit = computed(
   () =>
-    (parsed.value?.entries.length ?? 0) > 0 &&
+    chosenEntries.value.length > 0 &&
     isDestinationReady(destination.value, data.activeEnvId) &&
     !submitting.value,
 );
@@ -131,8 +141,8 @@ async function onFile(event: Event): Promise<void> {
 }
 
 async function submit(): Promise<void> {
-  const entries = parsed.value?.entries;
-  if (!entries?.length || !canSubmit.value) return;
+  const entries = chosenEntries.value;
+  if (!canSubmit.value) return;
   const { mode, projectId, name } = destination.value;
   const importedInto = targetName.value;
   submitting.value = true;
@@ -174,10 +184,11 @@ async function submit(): Promise<void> {
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <button
         type="button"
-        class="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         data-testid="import-choose-file"
         @click="fileInput?.click()"
       >
+        <AppIcon name="folder-open" :size="16" />
         {{ t('import.chooseFile') }}
       </button>
       <span
@@ -235,11 +246,11 @@ async function submit(): Promise<void> {
         {{ t(`import.postman.${postman.kind}`) }}{{ postman.name ? ` «${postman.name}»` : '' }}
       </span>
       <span
-        v-if="postman && postman.skippedEmpty > 0"
+        v-if="emptyCount > 0"
         class="rounded-full bg-amber-50 px-2.5 py-1 font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-400"
-        data-testid="import-skipped-empty"
+        data-testid="import-empty-count"
       >
-        {{ t('import.skippedEmpty', { count: postman.skippedEmpty }) }}
+        {{ t('import.emptyCount', { count: emptyCount }) }}
       </span>
       <span
         v-if="postman && postman.skippedDisabled > 0"
@@ -278,6 +289,26 @@ async function submit(): Promise<void> {
       >
         {{ t('import.invalid', { count: preview.invalid }) }}
       </span>
+    </div>
+
+    <div
+      v-if="emptyCount > 0"
+      class="mt-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-sm dark:border-amber-900/60 dark:bg-amber-950/30"
+    >
+      <label class="flex cursor-pointer items-start gap-2.5">
+        <input
+          v-model="includeEmpty"
+          type="checkbox"
+          class="mt-0.5 h-4 w-4 accent-indigo-600"
+          data-testid="import-include-empty"
+        />
+        <span class="font-medium text-zinc-700 dark:text-zinc-300">{{
+          t('import.includeEmpty', { count: emptyCount })
+        }}</span>
+      </label>
+      <p class="mt-1 pl-6.5 text-xs text-zinc-500 dark:text-zinc-400">
+        {{ t(postman ? 'import.emptyHintPostman' : 'import.emptyHint') }}
+      </p>
     </div>
 
     <p

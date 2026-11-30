@@ -48,7 +48,7 @@ export const settings = {
     'Lo usa quien aún no haya elegido un tema con el botón de la barra superior.',
   'settings.theme.light': 'Claro',
   'settings.theme.dark': 'Oscuro',
-  'settings.theme.system': 'Automático',
+  'settings.accentCustom': 'Elegir otro color',
   'settings.accent.indigo': 'Índigo',
   'settings.accent.blue': 'Azul',
   'settings.accent.teal': 'Turquesa',

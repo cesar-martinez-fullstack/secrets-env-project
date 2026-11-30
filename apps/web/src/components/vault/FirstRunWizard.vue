@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import AppIcon from '@/components/AppIcon.vue';
+import LocaleFlag from '@/components/ui/LocaleFlag.vue';
+import AccentPicker from '@/components/ui/AccentPicker.vue';
 import { computed, ref } from 'vue';
-import { ACCENTS, APP_NAME_MAX_LENGTH, THEME_MODES, isValidAppName } from '@secretvault/shared';
+import { APP_NAME_MAX_LENGTH, THEME_MODES, isValidAppName } from '@secretvault/shared';
 import { useI18n } from '@/i18n/use-i18n';
 import { useFirstRunStore } from '@/stores/first-run';
 import { useToastStore } from '@/stores/toast';
@@ -52,21 +55,29 @@ const textField =
       <div class="mt-6 space-y-5">
         <fieldset class="space-y-1.5">
           <legend :class="fieldLabel">{{ t('wizard.language') }}</legend>
-          <div class="flex gap-2">
+          <div class="grid grid-cols-2 gap-3">
             <button
               v-for="locale in ['es', 'en'] as const"
               :key="locale"
               type="button"
-              :class="[
-                secondaryButton,
-                localeStore.locale === locale &&
-                  'border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300',
-              ]"
+              class="flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all hover:-translate-y-0.5 hover:shadow-md"
+              :class="
+                localeStore.locale === locale
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/50 dark:text-indigo-300'
+                  : 'border-zinc-200 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300'
+              "
               :aria-pressed="localeStore.locale === locale"
               :data-testid="`wizard-locale-${locale}`"
               @click="localeStore.setLocale(locale)"
             >
+              <LocaleFlag :locale="locale" />
               {{ t(`wizard.lang.${locale}`) }}
+              <AppIcon
+                v-if="localeStore.locale === locale"
+                name="check"
+                :size="16"
+                class="ml-auto"
+              />
             </button>
           </div>
         </fieldset>
@@ -96,7 +107,13 @@ const textField =
           <div class="space-y-1.5">
             <span :class="fieldLabel">{{ t('settings.logo') }}</span>
             <div class="flex flex-wrap gap-2">
-              <button type="button" :class="secondaryButton" @click="input?.click()">
+              <button
+                type="button"
+                class="inline-flex items-center gap-2"
+                :class="secondaryButton"
+                @click="input?.click()"
+              >
+                <AppIcon name="image" :size="16" />
                 {{ t('wizard.logoChoose') }}
               </button>
               <button
@@ -120,28 +137,7 @@ const textField =
 
           <fieldset class="space-y-1.5">
             <legend :class="fieldLabel">{{ t('settings.accent') }}</legend>
-            <div class="flex flex-wrap gap-2">
-              <label
-                v-for="accent in ACCENTS"
-                :key="accent"
-                class="cursor-pointer"
-                :title="t(`settings.accent.${accent}`)"
-              >
-                <input
-                  v-model="firstRun.draft.accent"
-                  type="radio"
-                  name="wizard-accent"
-                  :value="accent"
-                  class="peer sr-only"
-                  :aria-label="t(`settings.accent.${accent}`)"
-                  :data-testid="`wizard-accent-${accent}`"
-                />
-                <span
-                  class="block h-7 w-7 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-white peer-checked:ring-zinc-900 peer-focus-visible:ring-zinc-500 dark:ring-offset-zinc-900 dark:peer-checked:ring-zinc-100"
-                  :class="`accent-swatch-${accent}`"
-                />
-              </label>
-            </div>
+            <AccentPicker v-model="firstRun.draft.accent" name="wizard-accent" />
           </fieldset>
 
           <div class="space-y-1.5">

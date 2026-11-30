@@ -160,6 +160,7 @@ export interface SecretDto {
   projectName: string;
   name: string;
   maskedValue: string;
+  hasValue: boolean;
   hasNote: boolean;
   importedAt: string | null;
   position: number;
