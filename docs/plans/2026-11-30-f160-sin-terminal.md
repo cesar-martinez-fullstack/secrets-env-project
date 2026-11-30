@@ -1,6 +1,6 @@
 # F-160: abrir SecretVault en Windows sin terminal
 
-- Estado: Aprobado
+- Estado: Hecho (PR #90)
 
 ## Objetivo
 

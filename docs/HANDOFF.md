@@ -5,26 +5,19 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Estado
 
-| Tema             | Situación                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| Última versión   | **0.6.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                         |
-| Verificación     | Paquete de Windows publicado: instalación nueva y actualización desde la 0.5.0, correctas |
-| `develop`        | Con F-160 (modo escritorio en Windows, ADR-0016) sin publicar                             |
-| Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                    |
-| Pruebas          | 894 pasan, 115 de seguridad; lint sin errores y 26 avisos                                 |
-| Decisiones       | ADR-0001 a ADR-0016 en [adr/](adr/README.md)                                              |
+| Tema             | Situación                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| Última versión   | **0.7.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                                      |
+| Verificación     | Paquete de Windows publicado: sin consola, y actualización de datos de prueba desde la 0.6.0, correcta |
+| `develop`        | Al día con `main`                                                                                      |
+| Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                                 |
+| Pruebas          | 894 pasan, 115 de seguridad; lint sin errores y 26 avisos                                              |
+| Decisiones       | ADR-0001 a ADR-0016 en [adr/](adr/README.md)                                                           |
 
 ## Lo siguiente, en orden
 
-1. **Actualizar la aplicación de uso diario** a la 0.6.0, cuando la persona lo pida (ver Carpetas). Solo se
-   reemplaza `app/` con el paquete publicado. Antes, la persona confirma que descargó una copia de seguridad (si ya
-   tiene bóveda), que la guardó fuera de esa carpeta y que cerró la aplicación. No se lee ni se toca `datos/`.
-
-**F-160 (abrir en Windows sin terminal)** está implementado según su [plan](plans/2026-11-30-f160-sin-terminal.md);
-se publicará con la próxima versión. **Al llevar esa versión a la aplicación diaria**, el puerto (3410) y la carpeta
-`datos/` que hoy fija su lanzador `.cmd` deben estar en un `.env` junto al ejecutable (`PORT` y `SV_DATA_DIR` con la
-ruta completa), o en uno en la carpeta padre, si se va a abrir con doble clic. Sin eso usaría `data/` y el puerto 3000. No copiar `.env.example`
-entero: su `SV_PUBLIC_DIR` impide arrancar.
+No hay tareas aprobadas pendientes. El 2026-11-30 se instaló la 0.7.0 publicada, con una bóveda nueva sin
+crear (ver Carpetas).
 
 ## Pendientes sin planificar
 
@@ -68,13 +61,14 @@ entradas antiguas de deuda pueden estar atrasados).
 
 Rutas relativas al Escritorio del equipo (Windows).
 
-| Carpeta                                  | Qué es                                                                     |
-| ---------------------------------------- | -------------------------------------------------------------------------- |
-| `secretos_project`                       | **Aquí se trabaja**: todos los chats, en el código actual                  |
-| `v0.5.0`                                 | **Aplicación de uso diario**, `127.0.0.1:3410`. `datos/` es la bóveda real |
-| `prueba-secretos/mejoras`                | Pruebas con lo que hay en `develop`, `localhost:3420`                      |
-| `prueba-secretos/correcciones`, `v0.4.0` | Pruebas antiguas (puertos 3400 a 3403)                                     |
-| `sv-work`                                | Segundo worktree que ya **no se usa**. No trabajar en él                   |
+| Carpeta                                  | Qué es                                                                                                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secretos_project`                       | **Aquí se trabaja**: todos los chats, en el código actual                                                                                                                              |
+| `SecretVault`                            | **Aplicación de uso diario**, puerto 3410, con acceso directo en el Escritorio. `datos/` es la bóveda real. Al actualizar solo se reemplaza `app/`; el `.env` está en la carpeta padre |
+| `v0.5.0`                                 | Instalación anterior, sustituida. No abrirla ni borrarla sin que la persona lo pida                                                                                                    |
+| `prueba-secretos/mejoras`                | Pruebas con lo que hay en `develop`, `localhost:3420`                                                                                                                                  |
+| `prueba-secretos/correcciones`, `v0.4.0` | Pruebas antiguas (puertos 3400 a 3403)                                                                                                                                                 |
+| `sv-work`                                | Segundo worktree que ya **no se usa**. No trabajar en él                                                                                                                               |
 
 - En `secretos_project` hay un `data/` local de la primera época y `docs/local/` con archivos privados. Git los
   ignora. **No leerlos ni borrarlos.** Ojo: `bun run dev` usa ese `data/` y la versión actual **migraría** lo que
@@ -102,7 +96,7 @@ Flujo en [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
   principio del script. Ejecutar el Bun de Windows desde WSL puede fallar con `Exec format error`.
 - El `gh` de WSL es antiguo: para crear PR y consultar CI usar `gh api` (REST), con el cuerpo en un JSON.
 - El hook `guard-dangerous-commands` bloquea `rm -rf`, borrar volúmenes, forzar un push y comandos que nombren
-  `secrets.db`. Salta también si en un mismo comando van un `rm -f` y un `git push`: ejecutarlos por separado.
+  `secrets.db`. Salta también si en un mismo comando van la opción `-f` de otro programa (`rm`, `gh api`) y una subida con Git: ejecutarlos por separado.
   **No se esquivan los hooks**; si algo legítimo está vetado, lo ejecuta la persona.
 - `detect-secrets` bloquea contraseñas escritas en archivos: en las pruebas se generan al azar. Si se generan con
   `openssl` en Windows, quitar también `\r`. Borrarlas al terminar.
