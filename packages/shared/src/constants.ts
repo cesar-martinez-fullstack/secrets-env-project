@@ -8,6 +8,9 @@ export const APP_NAME = 'SecretVault' as const;
 /** Nombre de la cookie de sesión (HttpOnly). */
 export const SESSION_COOKIE = 'sv_session' as const;
 
+/** Cabecera con la prueba de sesión: sin ella, la cookie sola no da acceso (ADR-0017). */
+export const SESSION_PROOF_HEADER = 'X-SecretVault-Session' as const;
+
 /** Máscara mostrada en lugar del valor de un secreto. Longitud fija: no filtra el tamaño real. */
 export const MASKED_VALUE = '••••••••' as const;
 

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { NodeCryptoService } from '@secretvault/crypto';
 import { VaultLockedError } from '@secretvault/core';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { describeError } from '../../src/logging/request-log';
 import { makeTestConfig } from '../helpers/test-config';
@@ -44,7 +45,7 @@ const auditTypes = async () =>
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), 'sv-audit040-'));
   container = createContainer(makeTestConfig(root));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
   const res = await request('POST', '/api/vault/setup', { masterPassword: current });
   session = /sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '';
   await addFirstFolder(app, res);

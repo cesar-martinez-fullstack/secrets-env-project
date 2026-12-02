@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { AAD_VERIFIER, VERIFIER_PLAINTEXT, secretValueAad } from '@secretvault/core';
 import { NodeCryptoService } from '@secretvault/crypto';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { addFirstFolder } from '../helpers/first-folder';
 import { makeTestConfig } from '../helpers/test-config';
@@ -33,7 +34,7 @@ function newInstance(): Instance {
   writeFileSync(join(rootDir, 'public', 'index.html'), '<title>SecretVault</title>');
   const container = createContainer(makeTestConfig(rootDir));
   return {
-    app: createApp(container),
+    app: trackSessionProof(createApp(container)),
     container,
     rootDir,
     cleanup: () => {
@@ -194,7 +195,7 @@ describe('actualización de una bóveda de formato 1', () => {
 
   it('should not show a recovery key again on later unlocks', async () => {
     const res = await call(inst, '/api/vault/unlock', { masterPassword: PASSWORD });
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({ ok: true, sessionProof: expect.any(String) });
   });
 
   it('should let the new recovery key restore access to the inherited secret', async () => {
@@ -237,6 +238,7 @@ describe('cambio de contraseña con sesión larga', () => {
       value_enc: Uint8Array;
     };
     expect(Buffer.from(after.value_enc).equals(Buffer.from(before.value_enc))).toBe(true);
-    expect(await reveal(inst, cookie, 1)).toBe('abc123');
+    expect((await call(inst, '/api/secrets/1/reveal', {}, cookie)).status).toBe(401);
+    expect(await reveal(inst, cookieOf(change), 1)).toBe('abc123');
   });
 });

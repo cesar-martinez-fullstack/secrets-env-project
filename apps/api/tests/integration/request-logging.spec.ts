@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { makeTestConfig } from '../helpers/test-config';
 
@@ -23,6 +24,7 @@ let container: Container;
 let app: ReturnType<typeof createApp>;
 let session = '';
 let recoveryKey = '';
+let sessionProof = '';
 const lines: string[] = [];
 
 type Entry = Record<string, unknown>;
@@ -46,14 +48,17 @@ function boot(): void {
   container = createContainer(makeTestConfig(root, { logLevel: 'debug' }), {
     logWriter: (line) => lines.push(line),
   });
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
 }
 
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), 'sv-logs-'));
   boot();
   const res = await request('POST', '/api/vault/setup', { masterPassword: sensitive.master });
-  recoveryKey = ((await res.json()) as { recoveryKey: string }).recoveryKey;
+  ({ recoveryKey, sessionProof } = (await res.json()) as {
+    recoveryKey: string;
+    sessionProof: string;
+  });
   session = /sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '';
 });
 
@@ -81,7 +86,7 @@ describe('request logging', () => {
     await request('POST', '/api/vault/unlock', { masterPassword: marker() });
 
     const all = lines.join('\n');
-    for (const secret of [...Object.values(sensitive), recoveryKey, session]) {
+    for (const secret of [...Object.values(sensitive), recoveryKey, session, sessionProof]) {
       expect(secret.length).toBeGreaterThan(8);
       expect(all).not.toContain(secret);
     }

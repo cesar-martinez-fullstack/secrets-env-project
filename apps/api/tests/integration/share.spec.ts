@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { makeTestConfig } from '../helpers/test-config';
 
@@ -16,7 +17,7 @@ class Instance {
 
   constructor(readonly dir: string) {
     this.container = createContainer(makeTestConfig(dir));
-    this.app = createApp(this.container);
+    this.app = trackSessionProof(createApp(this.container));
   }
 
   async request(method: string, path: string, body?: unknown): Promise<Response> {

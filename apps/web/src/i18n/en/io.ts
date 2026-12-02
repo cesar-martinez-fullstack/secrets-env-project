@@ -37,6 +37,7 @@ export const io: Record<keyof typeof base, string> = {
   'import.doneTitle': 'Import completed',
   'import.nothingChanged': 'Nothing changed.',
   'import.failed': 'Import failed',
+  'export.failed': 'Could not export',
   'import.created': '{count} new',
   'import.updated': '{count} updated',
   'import.skipped': '{count} skipped',

@@ -5,6 +5,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { VaultStatusDto } from '@secretvault/shared';
 import { api } from '@/lib/api';
+import { clearSessionProof, saveSessionProof } from '@/lib/session-proof';
 
 export const useVaultStore = defineStore('vault', () => {
   const status = ref<VaultStatusDto | null>(null);
@@ -26,12 +27,14 @@ export const useVaultStore = defineStore('vault', () => {
 
   async function setup(masterPassword: string): Promise<void> {
     const result = await api.setupVault(masterPassword);
+    saveSessionProof(result.sessionProof);
     pendingRecoveryKey.value = result.recoveryKey;
     await refreshStatus();
   }
 
   async function unlock(masterPassword: string): Promise<void> {
     const result = await api.unlockVault(masterPassword);
+    saveSessionProof(result.sessionProof);
     // Solo viene al actualizar una bóveda anterior: se muestra una vez.
     if (result.recoveryKey) pendingRecoveryKey.value = result.recoveryKey;
     await refreshStatus();
@@ -39,6 +42,7 @@ export const useVaultStore = defineStore('vault', () => {
 
   async function recover(recoveryKey: string, newPassword: string): Promise<void> {
     const result = await api.recoverVault(recoveryKey, newPassword);
+    saveSessionProof(result.sessionProof);
     pendingRecoveryKey.value = result.recoveryKey; // la usada se reemplazó por esta
     await refreshStatus();
   }
@@ -54,11 +58,13 @@ export const useVaultStore = defineStore('vault', () => {
 
   async function lock(): Promise<void> {
     await api.lockVault();
+    clearSessionProof();
     if (status.value) status.value = { ...status.value, unlocked: false };
   }
 
   async function changeMasterPassword(currentPassword: string, newPassword: string): Promise<void> {
-    await api.changeMasterPassword(currentPassword, newPassword);
+    // Cierra todas las sesiones y abre una nueva: la prueba anterior ya no vale.
+    saveSessionProof((await api.changeMasterPassword(currentPassword, newPassword)).sessionProof);
   }
 
   return {

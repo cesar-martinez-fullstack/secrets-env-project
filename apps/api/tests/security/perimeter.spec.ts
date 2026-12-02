@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { NodeCryptoService } from '@secretvault/crypto';
 import type { AppLike } from './helpers';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { loadConfig } from '../../src/config';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { InMemorySessionStore } from '../../src/session-store';
@@ -38,7 +39,7 @@ beforeAll(async () => {
   mkdirSync(join(rootDir, 'public'), { recursive: true });
   writeFileSync(join(rootDir, 'public', 'index.html'), '<title>SecretVault</title>');
   container = createContainer(makeTestConfig(rootDir));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
 
   const res = await json('/api/vault/setup', { masterPassword: PASSWORD });
   cookie = `sv_session=${/sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')![1]}`;

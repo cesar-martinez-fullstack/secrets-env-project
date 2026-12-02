@@ -1,4 +1,5 @@
-import { TOTAL_COUNT_HEADER } from '@secretvault/shared';
+import { SESSION_PROOF_HEADER, TOTAL_COUNT_HEADER } from '@secretvault/shared';
+import { clearSessionProofIf, readSessionProof } from './session-proof';
 /**
  * Cliente HTTP tipado hacia el backend Hono. Lanza ApiError con el código de
  * error del protocolo; emite `sv:locked` cuando la bóveda se bloquea.
@@ -19,6 +20,7 @@ import type {
   RenameProjectRequestDto,
   CreateSecretRequestDto,
   EnvironmentDto,
+  ExportFormat,
   HealthDto,
   ProjectDto,
   AuditRetentionDto,
@@ -31,6 +33,7 @@ import type {
   ImportSecretsRequestDto,
   ImportSecretsResultDto,
   OkDto,
+  OpenedSessionDto,
   RecoverVaultResponseDto,
   RecoveryKeyDto,
   ShareExportRequestDto,
@@ -83,11 +86,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await send(path, init)).body as T;
 }
 
+/** Cabecera con la prueba de sesión guardada; se lee en cada petición (ADR-0017). */
+function sessionHeaders(proof: string | null): Record<string, string> {
+  return proof === null ? {} : { [SESSION_PROOF_HEADER]: proof };
+}
+
 async function send(
   path: string,
   init: RequestInit = {},
 ): Promise<{ body: unknown; headers: Headers }> {
   let response: Response;
+  const proof = readSessionProof();
   try {
     response = await fetch(path, {
       credentials: 'same-origin',
@@ -95,6 +104,7 @@ async function send(
       headers: {
         Accept: 'application/json',
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+        ...sessionHeaders(proof),
         ...init.headers,
       },
     });
@@ -102,26 +112,20 @@ async function send(
     throw new ApiError('NETWORK_ERROR', 'No hay conexión con el servidor.', 0);
   }
 
-  let body: unknown = null;
   const text = await response.text();
-  if (text.length > 0) {
-    try {
-      body = JSON.parse(text);
-    } catch {
-      body = null;
-    }
-  }
+  const body = text.length > 0 ? parseJsonOrNull(text) : null;
 
-  if (!response.ok) throw toApiError(response.status, body);
+  if (!response.ok) throw toApiError(response.status, body, proof);
 
   return { body, headers: response.headers };
 }
 
-function toApiError(status: number, body: unknown): ApiError {
+function toApiError(status: number, body: unknown, sentProof: string | null): ApiError {
   const errorBody = body as ApiErrorBody | null;
   const code = errorBody?.error?.code ?? 'INTERNAL_ERROR';
   const message = errorBody?.error?.message ?? `Error HTTP ${status}`;
   if (code === 'VAULT_LOCKED') {
+    clearSessionProofIf(sentProof);
     window.dispatchEvent(new Event(LOCKED_EVENT));
   }
   return new ApiError(code, message, status, errorBody?.error?.issues);
@@ -136,21 +140,28 @@ function parseJsonOrNull(text: string): unknown {
 }
 
 /** Respuesta binaria (descarga): los errores siguen llegando como JSON. */
-async function requestFile(path: string, init: RequestInit): Promise<DownloadedFile> {
+async function requestFile(
+  path: string,
+  init: RequestInit,
+  fallbackName: string,
+): Promise<DownloadedFile> {
   let response: Response;
+  const proof = readSessionProof();
   try {
     response = await fetch(path, {
       credentials: 'same-origin',
       ...init,
-      headers: { 'Content-Type': 'application/json', ...init.headers },
+      headers: { 'Content-Type': 'application/json', ...sessionHeaders(proof), ...init.headers },
     });
   } catch {
     throw new ApiError('NETWORK_ERROR', 'No hay conexión con el servidor.', 0);
   }
-  if (!response.ok) throw toApiError(response.status, parseJsonOrNull(await response.text()));
+  if (!response.ok) {
+    throw toApiError(response.status, parseJsonOrNull(await response.text()), proof);
+  }
 
   const disposition = response.headers.get('Content-Disposition') ?? '';
-  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'secretvault-backup.db';
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallbackName;
   return { filename, blob: await response.blob() };
 }
 
@@ -190,15 +201,19 @@ export const api = {
     }),
 
   downloadBackup: (currentPassword: string) =>
-    requestFile('/api/vault/backup', {
-      method: 'POST',
-      body: JSON.stringify({ currentPassword } satisfies CreateBackupRequestDto),
-    }),
+    requestFile(
+      '/api/vault/backup',
+      {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword } satisfies CreateBackupRequestDto),
+      },
+      'secretvault-backup.db',
+    ),
 
   lockVault: () => request<OkDto>('/api/vault/lock', { method: 'POST' }),
 
   changeMasterPassword: (currentPassword: string, newPassword: string) =>
-    request<OkDto>('/api/vault/change-password', {
+    request<OpenedSessionDto>('/api/vault/change-password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
@@ -298,6 +313,14 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ currentPassword } satisfies ClearAuditRequestDto),
     }),
+
+  /** `scope` es `environmentId=<n>` o `ids=<n>,<n>`. */
+  exportSecrets: (scope: string, format: ExportFormat) =>
+    requestFile(
+      `/api/secrets/export?${scope}&format=${format}`,
+      {},
+      `secretvault-export.${format}`,
+    ),
 
   checkForUpdate: () => request<UpdateCheckDto>('/api/update/check', { method: 'POST' }),
 
