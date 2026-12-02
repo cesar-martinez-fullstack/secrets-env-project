@@ -28,6 +28,7 @@ paquetes · superficie de red · flujo de trabajo del repositorio. No para decis
 | [0014](0014-structured-logs.md)                  | Registros estructurados propios, por lista de campos permitidos | Aceptado  |
 | [0015](0015-custom-accent-color.md)              | Color de acento propio y tema claro por defecto                 | Aceptado  |
 | [0016](0016-windows-desktop-mode.md)             | Modo escritorio en Windows                                      | Aceptado  |
+| [0017](0017-session-bound-to-origin.md)          | Sesión de dos partes, ligada al origen, y una sola activa       | Aceptado  |
 | [0005](0005-git-flow-and-releases.md)            | Git Flow, Conventional Commits y tags SemVer                    | Aceptado  |
 
 ## Plantilla

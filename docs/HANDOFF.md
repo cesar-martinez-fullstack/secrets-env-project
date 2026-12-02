@@ -11,8 +11,8 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 | Verificación     | Paquete de Windows publicado: sin consola, y actualización de datos de prueba desde la 0.6.0, correcta |
 | `develop`        | Al día con `main`                                                                                      |
 | Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                                 |
-| Pruebas          | 894 pasan, 115 de seguridad; lint sin errores y 26 avisos                                              |
-| Decisiones       | ADR-0001 a ADR-0016 en [adr/](adr/README.md)                                                           |
+| Pruebas          | 937 pasan, 130 de seguridad; lint sin errores y 26 avisos                                              |
+| Decisiones       | ADR-0001 a ADR-0017 en [adr/](adr/README.md)                                                           |
 
 ## Lo siguiente, en orden
 
@@ -39,6 +39,8 @@ entradas antiguas de deuda pueden estar atrasados).
 - En la interfaz «ambiente» se llama **carpeta**; el código, el API y el JSON exportado conservan `environment`.
 - **No hay carpetas dentro de carpetas:** varias carpetas por proyecto bastan.
 - Una bóveda nueva tiene el proyecto `General` y **ninguna carpeta**.
+- La sesión tiene **dos partes** (cookie y prueba por origen en `X-SecretVault-Session`) y solo hay **una activa**
+  (ADR-0017). Quien use el API sin la interfaz debe enviar la cabecera.
 - Importar variables **sin valor** es opcional y está desmarcado; un valor vacío nunca reemplaza a uno existente.
 - Los campos de secretos usan `autocomplete="new-password"` para que el navegador no ponga contraseñas guardadas.
 - El alta rápida confirma en el propio botón y el selector de color no muestra textos: **nada de avisos que tapen
@@ -73,7 +75,8 @@ Papelera. Los elementos de Docker no se revisaron porque Docker estaba apagado.
 - En `secretos_project` hay un `data/` local de la primera época y `docs/local/` con archivos privados. Git los
   ignora. **No leerlos ni borrarlos.** Ojo: `bun run dev` usa ese `data/` y la versión actual **migraría** lo que
   contenga; para probar, definir siempre `SV_DATA_DIR` en una carpeta temporal.
-- La rama local `test/loadtest-suite` guarda pruebas de carga y notas **que no están en GitHub**. No borrarla ni
+- La rama local `test/loadtest-suite` guarda pruebas de carga y notas **que no están en GitHub**; sus scripts del API
+  necesitarán la cabecera de sesión (ADR-0017) cuando se retomen. No borrarla ni
   subirla sin que la persona lo pida.
 - Si hay cambios sin commit antes de cambiar de rama, son trabajo de alguien: revisarlos, no descartarlos.
 - **Nunca leer** `datos/`, `data/`, `.env` ni bases de datos, ni detener o borrar la aplicación diaria sin permiso.
@@ -82,8 +85,8 @@ Papelera. Los elementos de Docker no se revisaron porque Docker estaba apagado.
   `svviejo`, `svupdtest` o `svtest`): revisarlos con la persona antes de borrar nada.
 - El ejecutable de Windows abre el navegador al arrancar: probarlo siempre con datos desechables.
 - El puerto 3000 lo usa otro proyecto. Para instancias desechables usar 3500 o superior, comprobando que esté
-  libre, con `SV_DATA_DIR` en una carpeta temporal y `SV_UPDATE_CHECK=false`. Para dos bóvedas a la vez usar
-  `127.0.0.1` y `localhost`: así no comparten cookies. Al detener un proceso, comprobar antes que sea el propio.
+  libre, con `SV_DATA_DIR` en una carpeta temporal y `SV_UPDATE_CHECK=false`. Para dos bóvedas a la vez, dos
+  instancias en puertos distintos: cada origen guarda su propia prueba de sesión. Al detener un proceso, comprobar antes que sea el propio.
 
 ## Git, GitHub y trampas conocidas
 

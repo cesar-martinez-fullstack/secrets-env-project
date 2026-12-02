@@ -40,15 +40,15 @@ while the vault is unlocked and is wiped when it locks.
 
 SecretVault is built for **one user on one machine**. It is intentionally not reachable from your network.
 
-| Layer          | Control                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| Network        | Binds to `127.0.0.1`; Docker publishes the port on loopback only                                              |
-| Browser        | Host allow-list (anti DNS-rebinding), Origin check (anti CSRF), strict CSP, `X-Frame-Options: DENY`           |
-| Authentication | Opaque 256-bit session token in an `HttpOnly`, `SameSite=Lax` cookie; sliding + absolute expiry               |
-| Brute force    | Rate limiting on unlock / setup / change-password (protects the master password, not an "API")                |
-| Cryptography   | AES-256-GCM, random IV per operation, **AAD bound to the row** (a ciphertext cannot be moved between secrets) |
-| Storage        | Parameterised SQL, versioned migrations, `CHECK` constraints, atomic transactions, `secure_delete`            |
-| Supply chain   | Minimal runtime dependencies (the API only depends on `hono`), pinned lockfile, non-root container            |
+| Layer          | Control                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Network        | Binds to `127.0.0.1`; Docker publishes the port on loopback only                                                            |
+| Browser        | Host allow-list (anti DNS-rebinding), Origin check (anti CSRF), strict CSP, `X-Frame-Options: DENY`                         |
+| Authentication | `HttpOnly`, `SameSite=Lax` session cookie **plus** a per-origin proof header; one active session; sliding + absolute expiry |
+| Brute force    | Rate limiting on unlock / setup / change-password (protects the master password, not an "API")                              |
+| Cryptography   | AES-256-GCM, random IV per operation, **AAD bound to the row** (a ciphertext cannot be moved between secrets)               |
+| Storage        | Parameterised SQL, versioned migrations, `CHECK` constraints, atomic transactions, `secure_delete`                          |
+| Supply chain   | Minimal runtime dependencies (the API only depends on `hono`), pinned lockfile, non-root container                          |
 
 Honest limitations — please read [docs/SECURITY.md](docs/SECURITY.md):
 
@@ -57,6 +57,8 @@ Honest limitations — please read [docs/SECURITY.md](docs/SECURITY.md):
   must keep **offline**: anyone who has it can open the vault.
 - Variable **names** are stored in plaintext (needed for instant search); values and notes are encrypted.
 - JavaScript cannot guarantee secure erasure of RAM; keys are zeroed on a best-effort basis.
+- Only one session is active at a time: unlocking in another browser signs the first one out. Clients of the HTTP
+  API outside the web interface must send the `X-SecretVault-Session` header returned when unlocking.
 - This project has **not** been independently audited. Use it at your own risk.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
@@ -69,7 +71,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 git clone https://github.com/cesar-martinez-fullstack/secrets-env-project.git
 cd secrets-env-project
 docker compose up -d --build
-# open http://localhost:3000
+# open http://127.0.0.1:3000
 ```
 
 Data lives in the `secretvault-data` Docker volume. Back it up like any other sensitive file.
@@ -78,7 +80,8 @@ Data lives in the `secretvault-data` Docker volume. Back it up like any other se
 ### Windows executable
 
 Download the `windows-x64` package from the [releases page](https://github.com/cesar-martinez-fullstack/secrets-env-project/releases),
-unzip it and double-click `secretvault.exe`. No terminal window appears: your browser opens SecretVault.
+unzip it and double-click `secretvault.exe`. No terminal window appears: your browser opens SecretVault at
+`http://127.0.0.1:<port>`.
 These notes apply to versions after 0.6.0.
 
 - **Turn it off** with the «Apagar SecretVault» (shut down) button, also available while the vault is locked.
@@ -104,7 +107,7 @@ Production-style run:
 
 ```bash
 bun run build          # builds the SPA and a single self-contained binary in ./dist
-./dist/secretvault     # serves API + UI on http://localhost:3000
+./dist/secretvault     # serves API + UI on http://127.0.0.1:3000
 ```
 
 ## Configuration
