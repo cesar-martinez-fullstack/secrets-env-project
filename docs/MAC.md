@@ -24,13 +24,13 @@ cd secrets-env-project
 docker compose up -d --build
 ```
 
-La primera vez tarda unos minutos (descarga y compila). Después abre <http://localhost:3000>:
+La primera vez tarda unos minutos (descarga y compila). Después abre <http://127.0.0.1:3000>:
 
 1. Elige idioma, nombre y aspecto (o pulsa «Omitir»).
 2. Crea la **contraseña maestra** (mínimo 10 caracteres).
 3. Guarda la **clave de recuperación** fuera de tu Mac (papel o un gestor de confianza). Se muestra una sola vez.
 
-Si el puerto 3000 está ocupado: `SV_PORT=3001 docker compose up -d` y abre <http://localhost:3001>.
+Si el puerto 3000 está ocupado: `SV_PORT=3001 docker compose up -d` y abre <http://127.0.0.1:3001>.
 
 ### Uso diario
 
@@ -120,7 +120,7 @@ cd ~/SecretVault
 SV_DATA_DIR=$HOME/SecretVault/data ./secretvault
 ```
 
-Abre <http://localhost:3000>. Cierra con `Ctrl+C`. Los datos quedan en `~/SecretVault/data`; haz copia de esa
+Abre <http://127.0.0.1:3000>. Cierra con `Ctrl+C`. Los datos quedan en `~/SecretVault/data`; haz copia de esa
 carpeta para respaldarlos. Para actualizar: `git pull`, repite `bun install`, `bun run build:web` y la compilación,
 y reemplaza `secretvault` y `public` (no toques `data`).
 

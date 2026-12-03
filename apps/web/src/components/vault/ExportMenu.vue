@@ -9,13 +9,17 @@ import AppIcon from '@/components/AppIcon.vue';
 import { useDataStore } from '@/stores/data';
 import { useSelectionStore } from '@/stores/selection';
 import { useI18n } from '@/i18n/use-i18n';
+import { api } from '@/lib/api';
+import { saveBlob } from '@/lib/download';
+import { useToastStore } from '@/stores/toast';
 import type { MessageKey } from '@/i18n/catalogs';
 
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
 const data = useDataStore();
 const selection = useSelectionStore();
-const { t } = useI18n();
+const toast = useToastStore();
+const { t, describeError } = useI18n();
 
 const exportsSelection = computed(() => selection.count > 0);
 const canExport = computed(() => exportsSelection.value || (data.activeEnv?.secretCount ?? 0) > 0);
@@ -35,13 +39,18 @@ const META: Record<
   postman: { icon: 'download', label: 'export.postman', description: 'export.postmanHint' },
 };
 
-function exportAs(format: ExportFormat): void {
+async function exportAs(format: ExportFormat): Promise<void> {
   if (!canExport.value || data.activeEnvId === null) return;
   const scope = exportsSelection.value
     ? `ids=${[...selection.ids].join(',')}`
     : `environmentId=${data.activeEnvId}`;
-  window.location.assign(`/api/secrets/export?${scope}&format=${format}`);
   open.value = false;
+  try {
+    const file = await api.exportSecrets(scope, format);
+    saveBlob(file.filename, file.blob);
+  } catch (error) {
+    toast.push('error', t('export.failed'), describeError(error));
+  }
 }
 
 function onDocumentClick(event: MouseEvent): void {

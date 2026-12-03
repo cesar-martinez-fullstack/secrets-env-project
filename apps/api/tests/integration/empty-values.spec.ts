@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { makeTestConfig } from '../helpers/test-config';
 
@@ -49,7 +50,7 @@ const importInto = (environmentId: number, entries: object[], overwrite = false)
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), 'sv-empty-'));
   container = createContainer(makeTestConfig(root));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
   const res = await request('POST', '/api/vault/setup', { masterPassword: randomUUID() });
   session = /sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '';
   await addFirstFolder(app, res);

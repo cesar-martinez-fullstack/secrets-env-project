@@ -11,10 +11,22 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+### Changed
+
+- Only one vault session is active at a time: unlocking in another browser signs the first one out. Clients of the
+  HTTP API outside the web interface must send the `X-SecretVault-Session` header returned when unlocking.
+- The Windows app opens `http://127.0.0.1:<port>` instead of `localhost`.
+
 ### Fixed
 
-- Windows no longer close when you select text with the mouse and release outside them. Clicking outside does
+- Dialogs no longer close when you select text with the mouse and release outside them. Clicking outside does
   not close them either: use the close or cancel button, or Escape.
+
+### Security
+
+- A session cookie alone no longer grants access: requests must also carry a per-origin session proof. Locking,
+  changing the master password or recovering access now ends every open session, and unlocking again replaces the
+  previous one.
 
 ## [0.7.0] - 2026-11-30
 

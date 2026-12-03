@@ -12,7 +12,8 @@ export interface StartupDeps {
 }
 
 export function appUrl(port: number): string {
-  return `http://localhost:${port}`;
+  // 127.0.0.1 y no localhost: otro proceso podría escuchar en [::1] con el mismo puerto (ADR-0017).
+  return `http://127.0.0.1:${port}`;
 }
 
 function isAddressInUse(error: unknown): boolean {

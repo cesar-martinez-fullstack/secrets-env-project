@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { makeTestConfig } from '../helpers/test-config';
 
@@ -32,7 +33,7 @@ const maxAge = (res: Response): number =>
 
 function boot(): void {
   container = createContainer(makeTestConfig(root, { autoLockMinutes: 20 }));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
 }
 
 const change = (overrides: Record<string, unknown> = {}) => ({

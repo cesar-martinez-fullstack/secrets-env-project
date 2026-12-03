@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { makeTestConfig } from '../helpers/test-config';
 
@@ -27,7 +28,7 @@ beforeAll(async () => {
   mkdirSync(publicDir, { recursive: true });
   writeFileSync(join(publicDir, 'index.html'), '<!doctype html><title>SecretVault</title>');
   container = createContainer(makeTestConfig(rootDir));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
 
   const res = await app.request('/api/vault/setup', {
     method: 'POST',

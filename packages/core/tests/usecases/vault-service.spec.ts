@@ -67,14 +67,22 @@ describe('VaultService', () => {
     });
     envs.list.mockResolvedValue([]);
     projects.findByName.mockResolvedValue({ id: 1, name: 'General' });
+    let opened = 0;
     sessions.create.mockImplementation(async (key: Uint8Array) => {
+      opened++;
       activeSession = {
-        sessionId: 's1',
+        sessionId: `s${opened}`,
+        proof: `p${opened}`,
         key,
         createdAt: new Date(),
         expiresAt: new Date(Date.now() + 60_000),
       };
       return activeSession;
+    });
+    // Como el almacén real: cerrar las sesiones pone a cero sus claves.
+    sessions.clear.mockImplementation(async () => {
+      activeSession?.key.fill(0);
+      activeSession = null;
     });
     sessions.get.mockImplementation(async (id: string) =>
       activeSession && activeSession.sessionId === id ? activeSession : null,
@@ -296,19 +304,64 @@ describe('VaultService', () => {
     });
   });
 
+  describe('single active session', () => {
+    it('should close the previous session when the vault is unlocked again', async () => {
+      await createVault();
+      const first = (await service.unlock(PASSWORD)).session;
+      const second = (await service.unlock(PASSWORD)).session;
+
+      expect(await sessions.store.get(first.sessionId)).toBeNull();
+      expect(await sessions.store.get(second.sessionId)).toBe(second);
+      expect(second.proof).not.toBe(first.proof);
+    });
+
+    it('should close the previous sessions before opening the new one', async () => {
+      await createVault();
+      sessions.clear.mockClear();
+      sessions.create.mockClear();
+
+      await service.unlock(PASSWORD);
+
+      expect(sessions.clear.mock.invocationCallOrder[0]).toBeLessThan(
+        sessions.create.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it('should close every session when access is recovered', async () => {
+      const { recoveryKey } = await createVault();
+      const { session } = await service.unlock(PASSWORD);
+
+      const recovered = await service.recover(recoveryKey, NEW_PASSWORD);
+
+      expect(await sessions.store.get(session.sessionId)).toBeNull();
+      expect(await sessions.store.get(recovered.session.sessionId)).toBe(recovered.session);
+    });
+  });
+
   describe('lock', () => {
-    it('should remove the session and audit when it existed', async () => {
+    it('should close every session and audit when the session existed', async () => {
       await createVault();
       const { session } = await service.unlock(PASSWORD);
 
       expect(await service.lock(session.sessionId)).toBe(true);
-      expect(sessions.remove).toHaveBeenCalledWith(session.sessionId);
+      expect(sessions.clear).toHaveBeenCalled();
+      expect(await sessions.store.get(session.sessionId)).toBeNull();
       expect(audit.record).toHaveBeenCalledWith('vault.lock', expect.any(String));
     });
 
     it('should be a no-op without a session', async () => {
       expect(await service.lock(undefined)).toBe(false);
-      expect(sessions.remove).not.toHaveBeenCalled();
+      expect(sessions.clear).not.toHaveBeenCalled();
+    });
+
+    it('should not close other sessions for an unknown session id', async () => {
+      await createVault();
+      const { session } = await service.unlock(PASSWORD);
+      sessions.clear.mockClear();
+
+      expect(await service.lock('inventada')).toBe(false);
+      expect(sessions.clear).not.toHaveBeenCalled();
+      expect(await sessions.store.get(session.sessionId)).toBe(session);
     });
   });
 
@@ -339,17 +392,42 @@ describe('VaultService', () => {
       ).rejects.toThrow(WeakMasterPasswordError);
     });
 
-    it('should only re-wrap the DEK: the data key and the session key do not change', async () => {
+    it('should only re-wrap the DEK: the data key does not change', async () => {
       const { dek } = await createVault();
       const { session } = await service.unlock(PASSWORD);
 
-      await service.changeMasterPassword(session.sessionId, PASSWORD, NEW_PASSWORD);
+      const renewed = await service.changeMasterPassword(session.sessionId, PASSWORD, NEW_PASSWORD);
 
       // Sigue siendo la misma DEK → los secretos cifrados no se tocan.
-      expect(Buffer.from(session.key).equals(Buffer.from(dek))).toBe(true);
+      expect(Buffer.from(renewed.key).equals(Buffer.from(dek))).toBe(true);
       const reopened = await service.unlock(NEW_PASSWORD);
       expect(Buffer.from(reopened.session.key).equals(Buffer.from(dek))).toBe(true);
       expect(audit.record).toHaveBeenCalledWith('vault.password_changed', expect.any(String));
+    });
+
+    it('should close every session and hand back a new one with a working key', async () => {
+      const { dek } = await createVault();
+      const { session } = await service.unlock(PASSWORD);
+
+      const renewed = await service.changeMasterPassword(session.sessionId, PASSWORD, NEW_PASSWORD);
+
+      expect(await sessions.store.get(session.sessionId)).toBeNull();
+      expect(await sessions.store.get(renewed.sessionId)).toBe(renewed);
+      expect(renewed.proof).not.toBe(session.proof);
+      expect(renewed.key.every((byte) => byte === 0)).toBe(false);
+      expect(Buffer.from(renewed.key).equals(Buffer.from(dek))).toBe(true);
+    });
+
+    it('should keep the current session open when the password change fails', async () => {
+      await createVault();
+      const { session } = await service.unlock(PASSWORD);
+
+      await expect(
+        service.changeMasterPassword(session.sessionId, 'equivocada', NEW_PASSWORD),
+      ).rejects.toThrow(InvalidMasterPasswordError);
+
+      expect(await sessions.store.get(session.sessionId)).toBe(session);
+      expect(session.key.every((byte) => byte === 0)).toBe(false);
     });
 
     it('should make the old password stop working and keep the recovery key valid', async () => {

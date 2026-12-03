@@ -26,7 +26,7 @@ con cifrado fuerte en reposo. Monolito modular + Clean Architecture en un monore
 
 - **Regla de oro**: los secretos nunca tocan disco en texto plano y la clave de
   cifrado nunca toca disco — solo vive en RAM durante la sesión desbloqueada.
-- **UI**: http://localhost:3000 (producction, servida por Hono) o :5173 (dev, Vite).
+- **UI**: http://127.0.0.1:3000 (producción, servida por Hono) o :5173 (dev, Vite).
 - Idioma de la UI y de la documentación: español. Commits y nombres de tests: inglés.
 
 ## 2. Estado del entorno donde se construyó

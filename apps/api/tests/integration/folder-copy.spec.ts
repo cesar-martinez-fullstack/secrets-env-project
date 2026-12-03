@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { addFirstFolder } from '../helpers/first-folder';
 import { makeTestConfig } from '../helpers/test-config';
@@ -71,7 +72,7 @@ const blobsOf = (folderId: number) =>
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), 'sv-copy-'));
   container = createContainer(makeTestConfig(root));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
   const setup = await request('POST', '/api/vault/setup', { masterPassword: randomUUID() });
   session = /sv_session=([^;]+)/.exec(setup.headers.get('set-cookie') ?? '')?.[1] ?? '';
   await addFirstFolder(app, setup);

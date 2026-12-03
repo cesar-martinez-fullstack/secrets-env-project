@@ -24,6 +24,9 @@ describe('InMemorySessionStore', () => {
 
     expect(a.sessionId).not.toBe(b.sessionId);
     expect(a.sessionId).toMatch(/^[A-Za-z0-9_-]{43}$/); // 32 bytes base64url
+    expect(a.proof).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(a.proof).not.toBe(a.sessionId);
+    expect(a.proof).not.toBe(b.proof);
     expect(a.expiresAt.getTime()).toBeGreaterThan(a.createdAt.getTime());
     expect(await store.count()).toBe(2);
   });

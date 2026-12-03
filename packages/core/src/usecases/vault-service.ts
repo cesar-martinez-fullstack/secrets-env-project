@@ -98,7 +98,9 @@ export class VaultService {
     };
   }
 
+  /** Una sola sesión activa (ADR-0017): abrir una cierra las demás y borra sus claves. */
   private async openSession(dek: Uint8Array): Promise<VaultSession> {
+    await this.deps.sessions.clear();
     return this.deps.sessions.create(dek, await this.deps.limits.currentLimits());
   }
 
@@ -152,28 +154,25 @@ export class VaultService {
     return { session };
   }
 
-  /** Bloqueo manual o por inactividad: destruye la clave en RAM. */
+  /** Bloqueo manual: cierra todas las sesiones y destruye sus claves en RAM. */
   async lock(sessionId: string | undefined): Promise<boolean> {
-    if (!sessionId) return false;
-    const existed = await this.deps.sessions.get(sessionId);
-    await this.deps.sessions.remove(sessionId);
-    if (existed) {
-      await this.deps.audit.record('vault.lock', 'Bóveda bloqueada (cierre de sesión).');
-      return true;
-    }
-    return false;
+    if (!sessionId || !(await this.deps.sessions.get(sessionId))) return false;
+    await this.deps.sessions.clear();
+    await this.deps.audit.record('vault.lock', 'Bóveda bloqueada (cierre de sesión).');
+    return true;
   }
 
   /**
    * Cambio de contraseña maestra. La DEK no cambia: solo se vuelve a envolver con una KEK
    * nueva (nueva sal), así que no hace falta re-cifrar ningún secreto y la operación es
-   * atómica por construcción (una sola fila + auditoría en la misma transacción).
+   * atómica por construcción (una sola fila + auditoría en la misma transacción). Cierra todas
+   * las sesiones y devuelve una nueva con la misma DEK.
    */
   async changeMasterPassword(
     sessionId: string,
     currentPassword: string,
     newPassword: string,
-  ): Promise<void> {
+  ): Promise<VaultSession> {
     const { session, info } = await this.requireSessionAndVault(sessionId);
     await this.assertCurrentPassword(currentPassword, info);
 
@@ -181,10 +180,15 @@ export class VaultService {
     if (issues.length > 0) throw new WeakMasterPasswordError(issues);
     if (info.formatVersion !== 2) throw new RecoveryNotAvailableError();
 
-    const master = await this.wrapForMaster(session.key, newPassword);
-    await this.deps.unitOfWork.run(async () => {
-      await this.deps.vaultRepo.save({ ...info, ...master, updatedAt: new Date() });
-      await this.deps.audit.record('vault.password_changed', 'Contraseña maestra cambiada.');
+    // Copia propia: cerrar las sesiones anteriores pone a cero su arreglo de clave.
+    const dek = Uint8Array.from(session.key);
+    return this.zeroOnFailure(dek, async () => {
+      const master = await this.wrapForMaster(dek, newPassword);
+      await this.deps.unitOfWork.run(async () => {
+        await this.deps.vaultRepo.save({ ...info, ...master, updatedAt: new Date() });
+        await this.deps.audit.record('vault.password_changed', 'Contraseña maestra cambiada.');
+      });
+      return this.openSession(dek);
     });
   }
 

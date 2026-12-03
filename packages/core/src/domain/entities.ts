@@ -157,9 +157,13 @@ export interface UpdateCheck {
   checkedAt: Date;
 }
 
-/** Sesión activa: la clave vive SOLO en RAM, ligada a un token opaco. */
+/**
+ * Sesión activa: la clave vive SOLO en RAM, ligada a un token opaco. `proof` es la segunda parte de
+ * la credencial: sin ella la cookie (`sessionId`) no basta.
+ */
 export interface VaultSession {
   sessionId: string;
+  proof: string;
   key: Uint8Array;
   expiresAt: Date;
   createdAt: Date;

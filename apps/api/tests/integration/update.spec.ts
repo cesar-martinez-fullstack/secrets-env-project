@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { UpdateCheckFailedError, type LatestRelease, type ReleaseSource } from '@secretvault/core';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { APP_VERSION } from '../../src/version';
 import { makeTestConfig } from '../helpers/test-config';
@@ -36,7 +37,7 @@ function build(overrides: Parameters<typeof makeTestConfig>[1], source: FakeSour
   });
   const container = createContainer(config, { releaseSource: source });
   containers.push(container);
-  return createApp(container);
+  return trackSessionProof(createApp(container));
 }
 
 async function unlocked(app: ReturnType<typeof createApp>): Promise<Record<string, string>> {

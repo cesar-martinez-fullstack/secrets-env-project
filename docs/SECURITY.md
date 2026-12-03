@@ -26,14 +26,14 @@ loopback, y el servidor rechaza cualquier `Host`/`Origin` ajeno (anti DNS-rebind
 
 ## Perímetro (defensa en profundidad)
 
-| Capa      | Control                                                                                                               | Verificado en                             |
-| --------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Red       | `HOST=127.0.0.1`; compose `127.0.0.1:3000:3000`; contenedor no-root                                                   | `perimeter.spec.ts`, prueba manual Docker |
-| Host      | `hostGuard`: solo `localhost`, `127.0.0.1`, `[::1]` (+ `SV_ALLOWED_HOSTS`)                                            | `perimeter.spec.ts`                       |
-| Origen    | `originGuard`: métodos mutantes exigen mismo origen y rechazan `Sec-Fetch-Site: cross-site`                           | `perimeter.spec.ts`                       |
-| Navegador | CSP `script-src 'self'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer` | `perimeter.spec.ts`                       |
-| Sesión    | inactividad 15 min + vida máxima absoluta 12 h; `clear()` al cerrar el proceso                                        | `perimeter.spec.ts`                       |
-| Recursos  | body máx. 2 MB (`maxRequestBodySize`), rate limits por IP                                                             | `rate-limiter.spec.ts`                    |
+| Capa      | Control                                                                                                                                | Verificado en                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Red       | `HOST=127.0.0.1`; compose `127.0.0.1:3000:3000`; contenedor no-root                                                                    | `perimeter.spec.ts`, prueba manual Docker    |
+| Host      | `hostGuard`: solo `localhost`, `127.0.0.1`, `[::1]` (+ `SV_ALLOWED_HOSTS`)                                                             | `perimeter.spec.ts`                          |
+| Origen    | `originGuard`: métodos mutantes exigen mismo origen y rechazan `Sec-Fetch-Site: cross-site`                                            | `perimeter.spec.ts`                          |
+| Navegador | CSP `script-src 'self'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`                  | `perimeter.spec.ts`                          |
+| Sesión    | cookie + prueba por origen (ADR-0017); una sola activa; inactividad 15 min + vida máxima absoluta 12 h; `clear()` al cerrar el proceso | `session-proof.spec.ts`, `perimeter.spec.ts` |
+| Recursos  | body máx. 2 MB (`maxRequestBodySize`), rate limits por IP                                                                              | `rate-limiter.spec.ts`                       |
 
 ## Notas de amenaza honestas
 
@@ -117,6 +117,18 @@ loopback, y el servidor rechaza cualquier `Host`/`Origin` ajeno (anti DNS-rebind
     programa de este equipo puede apagar la aplicación (ya podía terminar el proceso) o mantenerla en marcha con
     latidos. Al apagarse, las claves en RAM se descartan y la bóveda queda bloqueada. El texto de las ventanas de
     aviso no incluye datos de la bóveda ni se interpola en ningún comando.
+
+16. **Sesión de dos partes (ADR-0017):** la cookie `sv_session` sola no da acceso. Cada petición protegida debe
+    llevar también la prueba de sesión (`X-SecretVault-Session`), que la interfaz guarda en `localStorage` del
+    origen (puerto incluido) y el servidor compara en tiempo constante; sin ella, 401 sin renovar la sesión.
+    Solo hay **una sesión activa**: desbloquear en otro navegador cierra la del primero, y bloquear, cambiar la
+    contraseña o recuperar el acceso cierran todas. **Límites:** un script inyectado en la página puede leer la
+    prueba (defensa: CSP estricta); un proceso del mismo usuario puede leer la memoria; quien ocupe el puerto
+    antes de arrancar puede servir una página falsa en esa dirección. El modo escritorio abre `127.0.0.1`. Usar
+    siempre `http://127.0.0.1:<puerto>`, también con Docker: `localhost` puede resolverse a `[::1]`, donde otro
+    proceso podría escuchar con ese puerto y compartiría origen con la aplicación (recibiría la cookie y leería la
+    prueba). El modo desarrollo (Vite, `:5173`) no cambia. Los clientes del API fuera de la interfaz deben enviar
+    la cabecera.
 
 ## Checklist de revisión (para cada PR que toque auth/crypto/rutas)
 

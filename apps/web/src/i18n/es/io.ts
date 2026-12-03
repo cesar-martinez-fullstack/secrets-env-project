@@ -35,6 +35,7 @@ export const io = {
   'import.doneTitle': 'Importación completada',
   'import.nothingChanged': 'No hubo cambios.',
   'import.failed': 'Error al importar',
+  'export.failed': 'No se pudo exportar',
   'import.created': '{count} nuevo(s)',
   'import.updated': '{count} actualizado(s)',
   'import.skipped': '{count} omitido(s)',

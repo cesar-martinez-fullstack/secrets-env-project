@@ -38,15 +38,15 @@ está desbloqueada y se borra al bloquear.
 
 Pensado para **un usuario en un equipo**. A propósito no es accesible desde tu red.
 
-| Capa                 | Control                                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------- |
-| Red                  | Escucha en `127.0.0.1`; Docker publica el puerto solo en loopback                                         |
-| Navegador            | Lista de hosts permitidos (anti DNS-rebinding), chequeo de Origin (anti CSRF), CSP estricta               |
-| Autenticación        | Token de sesión opaco de 256 bits en cookie `HttpOnly` + `SameSite=Lax`; expiración deslizante y absoluta |
-| Fuerza bruta         | Rate limiting en unlock / setup / change-password (protege la contraseña maestra)                         |
-| Criptografía         | AES-256-GCM, IV aleatorio, **AAD ligado a la fila** (un cifrado no se puede mover entre secretos)         |
-| Almacenamiento       | SQL parametrizado, migraciones versionadas, restricciones `CHECK`, transacciones atómicas                 |
-| Cadena de suministro | Dependencias mínimas, lockfile fijo, contenedor sin root                                                  |
+| Capa                 | Control                                                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Red                  | Escucha en `127.0.0.1`; Docker publica el puerto solo en loopback                                                                                    |
+| Navegador            | Lista de hosts permitidos (anti DNS-rebinding), chequeo de Origin (anti CSRF), CSP estricta                                                          |
+| Autenticación        | Cookie `HttpOnly` + `SameSite=Lax` **más** una prueba de sesión por origen en una cabecera; una sola sesión activa; expiración deslizante y absoluta |
+| Fuerza bruta         | Rate limiting en unlock / setup / change-password (protege la contraseña maestra)                                                                    |
+| Criptografía         | AES-256-GCM, IV aleatorio, **AAD ligado a la fila** (un cifrado no se puede mover entre secretos)                                                    |
+| Almacenamiento       | SQL parametrizado, migraciones versionadas, restricciones `CHECK`, transacciones atómicas                                                            |
+| Cadena de suministro | Dependencias mínimas, lockfile fijo, contenedor sin root                                                                                             |
 
 Limitaciones (detalle en [docs/SECURITY.md](docs/SECURITY.md)):
 
@@ -55,6 +55,8 @@ Limitaciones (detalle en [docs/SECURITY.md](docs/SECURITY.md)):
   secreto que debes guardar **fuera del equipo**: quien la tenga puede abrir la bóveda.
 - Los **nombres** de variables se guardan en claro (para buscar al instante); valores y notas, cifrados.
 - JavaScript no garantiza el borrado seguro de la RAM; las claves se ponen a cero en la medida de lo posible.
+- Solo hay una sesión activa: desbloquear en otro navegador cierra la del primero. Los clientes del API fuera de la
+  interfaz web deben enviar la cabecera `X-SecretVault-Session` que se devuelve al desbloquear.
 - El proyecto **no** ha sido auditado por terceros. Úsalo bajo tu responsabilidad.
 
 Para reportar una vulnerabilidad: [SECURITY.md](SECURITY.md).
@@ -67,7 +69,7 @@ Para reportar una vulnerabilidad: [SECURITY.md](SECURITY.md).
 git clone https://github.com/cesar-martinez-fullstack/secrets-env-project.git
 cd secrets-env-project
 docker compose up -d --build
-# abre http://localhost:3000
+# abre http://127.0.0.1:3000
 ```
 
 Los datos viven en el volumen Docker `secretvault-data`. Respáldalo como cualquier archivo sensible.
@@ -77,7 +79,7 @@ Los datos viven en el volumen Docker `secretvault-data`. Respáldalo como cualqu
 
 Descarga el paquete `windows-x64` de la [página de versiones](https://github.com/cesar-martinez-fullstack/secrets-env-project/releases),
 descomprímelo y haz doble clic en `secretvault.exe`. No aparece ninguna terminal: se abre tu navegador. Esto vale
-para las versiones posteriores a la 0.6.0.
+para las versiones posteriores a la 0.6.0. El navegador se abre en `http://127.0.0.1:<puerto>`.
 
 - **Apagar:** botón «Apagar SecretVault», también con la bóveda bloqueada. Además se apaga sola entre 3 y 4 minutos
   después de cerrar la última pestaña. Si el navegador duerme la pestaña en segundo plano, ocurre lo mismo: basta
