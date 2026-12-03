@@ -11,6 +11,28 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
+A session cookie alone no longer opens the vault. Upgrading from 0.7.0 needs no data migration. As with any
+update, download a backup first, and read the notes under **Changed**.
+
+### Changed
+
+- Only one vault session is active at a time: unlocking in another browser signs the first one out. Clients of the
+  HTTP API outside the web interface must send the `X-SecretVault-Session` header returned when unlocking.
+- The Windows app opens `http://127.0.0.1:<port>` instead of `localhost`.
+
+### Fixed
+
+- Dialogs no longer close when you select text with the mouse and release outside them. Clicking outside does
+  not close them either: use the close or cancel button, or Escape.
+
+### Security
+
+- A session cookie alone no longer grants access: requests must also carry a per-origin session proof. Locking,
+  changing the master password or recovering access now ends every open session, and unlocking again replaces the
+  previous one.
+
 ## [0.7.0] - 2026-11-30
 
 On Windows, SecretVault now runs without a terminal window. Upgrading from 0.6.0 needs no data migration. As
@@ -238,7 +260,8 @@ First public release.
   (`synchronous=FULL`) and secure deletion.
 - Container runs as a non-root user from pinned base images.
 
-[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.4.0...v0.5.0

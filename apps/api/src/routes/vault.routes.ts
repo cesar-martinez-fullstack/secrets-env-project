@@ -8,6 +8,7 @@ import type {
   OkDto,
   RecoverVaultRequestDto,
   RecoverVaultResponseDto,
+  OpenedSessionDto,
   RecoveryKeyDto,
   RegenerateRecoveryKeyRequestDto,
   SetupVaultRequestDto,
@@ -16,6 +17,8 @@ import type {
   UnlockVaultResponseDto,
   VaultStatusDto,
 } from '@secretvault/shared';
+import { SESSION_PROOF_HEADER } from '@secretvault/shared';
+import { hasValidProof } from '../http/session-proof';
 import {
   clearSessionCookie,
   getSessionId,
@@ -43,7 +46,9 @@ export function vaultRoutes(container: Container): Hono<AppEnv> {
     const status = await vaultService.status();
     const sessionId = getSessionId(c);
     const session = sessionId ? await sessionStore.get(sessionId) : null;
-    const dto: VaultStatusDto = { ...status, unlocked: session !== null };
+    const unlocked =
+      session !== null && hasValidProof(session.proof, c.req.header(SESSION_PROOF_HEADER));
+    const dto: VaultStatusDto = { ...status, unlocked };
     return jsonResponse(c, dto);
   });
 
@@ -58,7 +63,11 @@ export function vaultRoutes(container: Container): Hono<AppEnv> {
     const { session, recoveryKey } = await vaultService.setup(masterPassword);
     container.rateLimiters.setup.reset(`setup:${ip}`);
     setSessionCookie(c, session, config);
-    return jsonResponse<SetupVaultResponseDto>(c, { ok: true, recoveryKey }, 201);
+    return jsonResponse<SetupVaultResponseDto>(
+      c,
+      { ok: true, recoveryKey, sessionProof: session.proof },
+      201,
+    );
   });
 
   app.post('/unlock', async (c) => {
@@ -75,9 +84,10 @@ export function vaultRoutes(container: Container): Hono<AppEnv> {
     unlockLimiter.reset(key);
     setSessionCookie(c, session, config);
     // recoveryKey solo viene al actualizar una bóveda anterior: se muestra UNA vez.
+    const opened: UnlockVaultResponseDto = { ok: true, sessionProof: session.proof };
     return jsonResponse<UnlockVaultResponseDto>(
       c,
-      recoveryKey ? { ok: true, recoveryKey } : { ok: true },
+      recoveryKey ? { ...opened, recoveryKey } : opened,
     );
   });
 
@@ -103,7 +113,11 @@ export function vaultRoutes(container: Container): Hono<AppEnv> {
     );
     container.rateLimiters.recover.reset(key);
     setSessionCookie(c, session, config);
-    return jsonResponse<RecoverVaultResponseDto>(c, { ok: true, recoveryKey });
+    return jsonResponse<RecoverVaultResponseDto>(c, {
+      ok: true,
+      recoveryKey,
+      sessionProof: session.proof,
+    });
   });
 
   app.post('/recovery-key', requireUnlocked(container), async (c) => {
@@ -152,13 +166,15 @@ export function vaultRoutes(container: Container): Hono<AppEnv> {
     const currentPassword = requireString(body, 'currentPassword');
     const newPassword = requireString(body, 'newPassword');
 
-    await vaultService.changeMasterPassword(
+    const session = await vaultService.changeMasterPassword(
       c.get('session').sessionId,
       currentPassword,
       newPassword,
     );
     container.rateLimiters.changePassword.reset(key);
-    return jsonResponse<OkDto>(c, { ok: true });
+    // Todas las sesiones se cerraron: esta es la nueva.
+    setSessionCookie(c, session, config);
+    return jsonResponse<OpenedSessionDto>(c, { ok: true, sessionProof: session.proof });
   });
 
   return app;

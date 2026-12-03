@@ -25,7 +25,7 @@ if (config.desktop) {
   ╔══════════════════════════════════════════════════╗
   ║  🔐 SecretVault — gestor local de secretos       ║
   ╠══════════════════════════════════════════════════╣
-  ║  API + UI     →  http://localhost:${String(config.port).padEnd(10)}║
+  ║  API + UI     →  http://127.0.0.1:${String(config.port).padEnd(10)}║
   ║  Base de datos →  ${config.dataDir.padEnd(38)}║
   ║  .env cargado →  ${(envFile ?? 'no encontrado (usando defaults)').padEnd(38)}║
   ║  PBKDF2       →  ${config.iterations} iteraciones (SHA-256)     ║

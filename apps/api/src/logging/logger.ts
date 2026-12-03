@@ -17,7 +17,8 @@ export interface LoggerOptions {
 }
 
 // Segunda barrera: quien registra ya elige campos inocuos (ADR-0014).
-const SENSITIVE_FIELD = /password|passphrase|secret|token|cookie|authorization|key|value|note/i;
+const SENSITIVE_FIELD =
+  /password|passphrase|secret|token|cookie|authorization|proof|key|value|note/i;
 
 function redact(fields: LogFields): LogFields {
   return Object.fromEntries(

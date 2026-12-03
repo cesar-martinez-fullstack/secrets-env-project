@@ -28,7 +28,7 @@ describe('handleStartupFailure', () => {
     const { deps, opened, alerts } = setup(answer({ status: 'ok', app: 'SecretVault' }));
 
     expect(await handleStartupFailure(addressInUse, 3500, deps)).toBe(0);
-    expect(opened).toEqual(['http://localhost:3500']);
+    expect(opened).toEqual(['http://127.0.0.1:3500']);
     expect(alerts).toEqual([]);
   });
 
@@ -72,7 +72,7 @@ describe('launchDesktop', () => {
 
     expect(code).toBe(0);
     expect(starts).toBe(0);
-    expect(opened).toEqual(['http://localhost:3500']);
+    expect(opened).toEqual(['http://127.0.0.1:3500']);
   });
 
   it('should start the server and only then open the browser', async () => {
@@ -87,7 +87,7 @@ describe('launchDesktop', () => {
 
     expect(code).toBeNull();
     expect(openedBeforeStart).toEqual([0]);
-    expect(opened).toEqual(['http://localhost:3500']);
+    expect(opened).toEqual(['http://127.0.0.1:3500']);
   });
 
   it('should report a server that cannot start', async () => {

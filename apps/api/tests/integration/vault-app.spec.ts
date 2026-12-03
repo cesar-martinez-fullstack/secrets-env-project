@@ -8,6 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { makeTestConfig } from '../helpers/test-config';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 
@@ -62,7 +63,7 @@ beforeAll(() => {
 
   const config = makeTestConfig(rootDir);
   container = createContainer(config);
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
 });
 
 afterAll(() => {
@@ -394,7 +395,11 @@ describe('API integration — ciclo de vida completo', () => {
     });
     expect(ok.status).toBe(200);
 
-    // La sesión activa sigue funcionando: la clave de datos no cambia, solo se re-envolvió.
+    // Todas las sesiones se cerraron: la anterior ya no vale y la respuesta trae la nueva.
+    expect((await post('/api/secrets/1/reveal', {})).status).toBe(401);
+    sessionId = extractSession(ok);
+
+    // La sesión nueva funciona: la clave de datos no cambia, solo se re-envolvió.
     const reveal = await json<{ value: string }>(await post('/api/secrets/1/reveal', {}));
     expect(reveal.value).toBe('postgres://v2');
 

@@ -32,6 +32,7 @@ export class InMemorySessionStore implements SessionStore {
     const sessionId = this.crypto.randomToken(32);
     const session: VaultSession = {
       sessionId,
+      proof: this.crypto.randomToken(32),
       key,
       createdAt: new Date(this.now()),
       expiresAt: new Date(0),

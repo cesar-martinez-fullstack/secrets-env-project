@@ -43,17 +43,25 @@ export interface OkDto {
   ok: true;
 }
 
+/** Segunda parte de la sesión: la interfaz la guarda y la envía en cada petición (ADR-0017). */
+export interface SessionProofDto {
+  sessionProof: string;
+}
+
+/** Respuesta de una operación que abre una sesión nueva. */
+export interface OpenedSessionDto extends SessionProofDto {
+  ok: true;
+}
+
 /**
  * La clave de recuperación se muestra UNA sola vez (setup, recuperación, actualización de una
  * bóveda anterior o regeneración): el servidor no la guarda y no puede volver a mostrarla.
  */
-export interface SetupVaultResponseDto {
-  ok: true;
+export interface SetupVaultResponseDto extends OpenedSessionDto {
   recoveryKey: string;
 }
 
-export interface UnlockVaultResponseDto {
-  ok: true;
+export interface UnlockVaultResponseDto extends OpenedSessionDto {
   /** Solo presente cuando una bóveda anterior se actualizó al formato con clave de recuperación. */
   recoveryKey?: string;
 }
@@ -64,8 +72,7 @@ export interface RecoverVaultRequestDto {
 }
 
 /** Tras recuperar el acceso la clave usada se reemplaza: esta es la NUEVA clave de recuperación. */
-export interface RecoverVaultResponseDto {
-  ok: true;
+export interface RecoverVaultResponseDto extends OpenedSessionDto {
   recoveryKey: string;
 }
 

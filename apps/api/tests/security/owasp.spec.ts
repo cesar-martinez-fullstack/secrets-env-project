@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AppLike } from './helpers';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { makeTestConfig } from '../helpers/test-config';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 
@@ -28,7 +29,7 @@ function newVault(): VaultInstance {
   writeFileSync(join(publicDir, 'index.html'), '<title>SecretVault</title>');
   const config = makeTestConfig(rootDir);
   const container = createContainer(config);
-  const app = createApp(container);
+  const app = trackSessionProof(createApp(container));
   return {
     app,
     container,

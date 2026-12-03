@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { DEFAULT_APPEARANCE, LOGO_MAX_BYTES, encodeBase64 } from '@secretvault/shared';
 import type { AuditQueryResultDto, SettingsDto } from '@secretvault/shared';
 import { createApp } from '../../src/app';
+import { trackSessionProof } from '../helpers/session-proof';
 import { createContainer, disposeContainer, type Container } from '../../src/container';
 import { makeTestConfig } from '../helpers/test-config';
 
@@ -33,7 +34,7 @@ const putLogo = (bytes: Uint8Array, withSession = true) =>
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), 'sv-settings-api-'));
   container = createContainer(makeTestConfig(root));
-  app = createApp(container);
+  app = trackSessionProof(createApp(container));
   const res = await request('POST', '/api/vault/setup', { masterPassword: 'IntegracionTest2024!' });
   session = /sv_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '';
 });

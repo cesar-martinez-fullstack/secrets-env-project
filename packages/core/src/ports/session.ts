@@ -17,7 +17,7 @@ export interface SessionLimitsProvider {
 }
 
 export interface SessionStore {
-  /** Crea una sesión con una clave y sus límites. */
+  /** Crea una sesión con una clave y sus límites; genera su `sessionId` y su `proof` aleatorios. */
   create(key: Uint8Array, limits: SessionLimits): Promise<VaultSession>;
 
   /** Recupera una sesión viva o null si no existe / expiró. */

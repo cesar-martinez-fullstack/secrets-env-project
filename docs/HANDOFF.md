@@ -5,26 +5,19 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Estado
 
-| Tema             | Situación                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| Última versión   | **0.6.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                         |
-| Verificación     | Paquete de Windows publicado: instalación nueva y actualización desde la 0.5.0, correctas |
-| `develop`        | Con F-160 (modo escritorio en Windows, ADR-0016) sin publicar                             |
-| Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                    |
-| Pruebas          | 894 pasan, 115 de seguridad; lint sin errores y 26 avisos                                 |
-| Decisiones       | ADR-0001 a ADR-0016 en [adr/](adr/README.md)                                              |
+| Tema             | Situación                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| Última versión   | **0.7.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                                      |
+| Verificación     | Paquete de Windows publicado: sin consola, y actualización de datos de prueba desde la 0.6.0, correcta |
+| `develop`        | Al día con `main`                                                                                      |
+| Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                                 |
+| Pruebas          | 937 pasan, 130 de seguridad; lint sin errores y 26 avisos                                              |
+| Decisiones       | ADR-0001 a ADR-0017 en [adr/](adr/README.md)                                                           |
 
 ## Lo siguiente, en orden
 
-1. **Actualizar la aplicación de uso diario** a la 0.6.0, cuando la persona lo pida (ver Carpetas). Solo se
-   reemplaza `app/` con el paquete publicado. Antes, la persona confirma que descargó una copia de seguridad (si ya
-   tiene bóveda), que la guardó fuera de esa carpeta y que cerró la aplicación. No se lee ni se toca `datos/`.
-
-**F-160 (abrir en Windows sin terminal)** está implementado según su [plan](plans/2026-11-30-f160-sin-terminal.md);
-se publicará con la próxima versión. **Al llevar esa versión a la aplicación diaria**, el puerto (3410) y la carpeta
-`datos/` que hoy fija su lanzador `.cmd` deben estar en un `.env` junto al ejecutable (`PORT` y `SV_DATA_DIR` con la
-ruta completa), o en uno en la carpeta padre, si se va a abrir con doble clic. Sin eso usaría `data/` y el puerto 3000. No copiar `.env.example`
-entero: su `SV_PUBLIC_DIR` impide arrancar.
+No hay tareas aprobadas pendientes. El 2026-11-30 se instaló la 0.7.0 publicada, para empezar con una
+bóveda nueva (ver Carpetas).
 
 ## Pendientes sin planificar
 
@@ -46,6 +39,8 @@ entradas antiguas de deuda pueden estar atrasados).
 - En la interfaz «ambiente» se llama **carpeta**; el código, el API y el JSON exportado conservan `environment`.
 - **No hay carpetas dentro de carpetas:** varias carpetas por proyecto bastan.
 - Una bóveda nueva tiene el proyecto `General` y **ninguna carpeta**.
+- La sesión tiene **dos partes** (cookie y prueba por origen en `X-SecretVault-Session`) y solo hay **una activa**
+  (ADR-0017). Quien use el API sin la interfaz debe enviar la cabecera.
 - Importar variables **sin valor** es opcional y está desmarcado; un valor vacío nunca reemplaza a uno existente.
 - Los campos de secretos usan `autocomplete="new-password"` para que el navegador no ponga contraseñas guardadas.
 - El alta rápida confirma en el propio botón y el selector de color no muestra textos: **nada de avisos que tapen
@@ -68,18 +63,20 @@ entradas antiguas de deuda pueden estar atrasados).
 
 Rutas relativas al Escritorio del equipo (Windows).
 
-| Carpeta                                  | Qué es                                                                     |
-| ---------------------------------------- | -------------------------------------------------------------------------- |
-| `secretos_project`                       | **Aquí se trabaja**: todos los chats, en el código actual                  |
-| `v0.5.0`                                 | **Aplicación de uso diario**, `127.0.0.1:3410`. `datos/` es la bóveda real |
-| `prueba-secretos/mejoras`                | Pruebas con lo que hay en `develop`, `localhost:3420`                      |
-| `prueba-secretos/correcciones`, `v0.4.0` | Pruebas antiguas (puertos 3400 a 3403)                                     |
-| `sv-work`                                | Segundo worktree que ya **no se usa**. No trabajar en él                   |
+| Carpeta            | Qué es                                                                                                                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secretos_project` | **Aquí se trabaja**: todos los chats, en el código actual                                                                                                                              |
+| `SecretVault`      | **Aplicación de uso diario**, puerto 3410, con acceso directo en el Escritorio. `datos/` es la bóveda real. Al actualizar solo se reemplaza `app/`; el `.env` está en la carpeta padre |
+
+El 2026-11-30 la persona pidió dejar solo la última versión. Las instalaciones anteriores y de prueba (`v0.5.0`,
+`v0.4.0`, `correcciones`, `mejoras`), la carpeta `prueba-secretos` y el worktree `sv-work` se enviaron a la
+Papelera. Los elementos de Docker no se revisaron porque Docker estaba apagado.
 
 - En `secretos_project` hay un `data/` local de la primera época y `docs/local/` con archivos privados. Git los
   ignora. **No leerlos ni borrarlos.** Ojo: `bun run dev` usa ese `data/` y la versión actual **migraría** lo que
   contenga; para probar, definir siempre `SV_DATA_DIR` en una carpeta temporal.
-- La rama local `test/loadtest-suite` guarda pruebas de carga y notas **que no están en GitHub**. No borrarla ni
+- La rama local `test/loadtest-suite` guarda pruebas de carga y notas **que no están en GitHub**; sus scripts del API
+  necesitarán la cabecera de sesión (ADR-0017) cuando se retomen. No borrarla ni
   subirla sin que la persona lo pida.
 - Si hay cambios sin commit antes de cambiar de rama, son trabajo de alguien: revisarlos, no descartarlos.
 - **Nunca leer** `datos/`, `data/`, `.env` ni bases de datos, ni detener o borrar la aplicación diaria sin permiso.
@@ -88,8 +85,8 @@ Rutas relativas al Escritorio del equipo (Windows).
   `svviejo`, `svupdtest` o `svtest`): revisarlos con la persona antes de borrar nada.
 - El ejecutable de Windows abre el navegador al arrancar: probarlo siempre con datos desechables.
 - El puerto 3000 lo usa otro proyecto. Para instancias desechables usar 3500 o superior, comprobando que esté
-  libre, con `SV_DATA_DIR` en una carpeta temporal y `SV_UPDATE_CHECK=false`. Para dos bóvedas a la vez usar
-  `127.0.0.1` y `localhost`: así no comparten cookies. Al detener un proceso, comprobar antes que sea el propio.
+  libre, con `SV_DATA_DIR` en una carpeta temporal y `SV_UPDATE_CHECK=false`. Para dos bóvedas a la vez, dos
+  instancias en puertos distintos: cada origen guarda su propia prueba de sesión. Al detener un proceso, comprobar antes que sea el propio.
 
 ## Git, GitHub y trampas conocidas
 
@@ -102,7 +99,7 @@ Flujo en [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
   principio del script. Ejecutar el Bun de Windows desde WSL puede fallar con `Exec format error`.
 - El `gh` de WSL es antiguo: para crear PR y consultar CI usar `gh api` (REST), con el cuerpo en un JSON.
 - El hook `guard-dangerous-commands` bloquea `rm -rf`, borrar volúmenes, forzar un push y comandos que nombren
-  `secrets.db`. Salta también si en un mismo comando van un `rm -f` y un `git push`: ejecutarlos por separado.
+  `secrets.db`. Salta también si en un mismo comando van la opción `-f` de otro programa (`rm`, `gh api`) y una subida con Git: ejecutarlos por separado.
   **No se esquivan los hooks**; si algo legítimo está vetado, lo ejecuta la persona.
 - `detect-secrets` bloquea contraseñas escritas en archivos: en las pruebas se generan al azar. Si se generan con
   `openssl` en Windows, quitar también `\r`. Borrarlas al terminar.

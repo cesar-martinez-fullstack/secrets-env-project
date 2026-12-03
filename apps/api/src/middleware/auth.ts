@@ -1,12 +1,15 @@
 /**
- * Middleware de autenticación: exige una sesión desbloqueada (cookie HttpOnly
- * ligada a una clave viva en RAM). Cada request renovado (ventana deslizante).
+ * Middleware de autenticación: exige una sesión desbloqueada: cookie HttpOnly ligada a una clave
+ * viva en RAM Y la prueba de sesión de esa misma sesión en una cabecera. Cada request renueva la
+ * ventana deslizante.
  */
 import type { MiddlewareHandler } from 'hono';
 import { getConnInfo } from 'hono/bun';
 import type { VaultSession } from '@secretvault/core';
 import { VaultLockedError } from '@secretvault/core';
+import { SESSION_PROOF_HEADER } from '@secretvault/shared';
 import { getSessionId, setSessionCookie } from '../http/helpers';
+import { hasValidProof } from '../http/session-proof';
 import type { Container } from '../container';
 
 /** Contexto enriquecido de la app. */
@@ -20,16 +23,20 @@ export function requireUnlocked(container: Container): MiddlewareHandler<AppEnv>
     if (!sessionId) throw new VaultLockedError();
 
     const session = await container.sessionStore.get(sessionId);
-    if (!session) throw new VaultLockedError();
+    // La cookie sola no basta (ADR-0017). Misma respuesta que sin sesión y sin renovar su caducidad.
+    if (!session || !hasValidProof(session.proof, c.req.header(SESSION_PROOF_HEADER))) {
+      throw new VaultLockedError();
+    }
 
     const limits = await container.sessionSecurityService.currentLimits();
     const touched = await container.sessionStore.touch(sessionId, limits);
     if (!touched) throw new VaultLockedError();
     c.set('session', touched);
 
-    // Renueva la cookie para que no muera antes que la sesión activa.
-    setSessionCookie(c, touched, container.config);
     await next();
+    // Renueva la cookie para que no muera antes que la sesión activa, salvo que la ruta ya fijó la
+    // de una sesión nueva (cambio de contraseña).
+    if (!c.res.headers.has('set-cookie')) setSessionCookie(c, touched, container.config);
   };
 }
 

@@ -52,6 +52,7 @@ describe('logger', () => {
     'cookie',
     'authorization',
     'sessionToken',
+    'sessionProof',
   ])('should redact a field called %s', (field) => {
     const { lines, logger, last } = capture();
 
