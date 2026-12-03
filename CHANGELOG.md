@@ -11,6 +11,11 @@ listed under **Changed** with upgrade notes — back up your vault before upgrad
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
+A session cookie alone no longer opens the vault. Upgrading from 0.7.0 needs no data migration. As with any
+update, download a backup first, and read the notes under **Changed**.
+
 ### Changed
 
 - Only one vault session is active at a time: unlocking in another browser signs the first one out. Clients of the
@@ -255,7 +260,8 @@ First public release.
   (`synchronous=FULL`) and secure deletion.
 - Container runs as a non-root user from pinned base images.
 
-[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/cesar-martinez-fullstack/secrets-env-project/compare/v0.4.0...v0.5.0
