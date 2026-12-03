@@ -1,6 +1,6 @@
 # Sesión ligada al origen de la aplicación
 
-- Estado: Aprobado
+- Estado: Hecho (PR #94)
 - Ejecuta: `secrets_code_exec` (esfuerzo alto). Es un cambio delicado: `secrets_planning` lo revisa antes de fusionar.
 - Rama: `security/session-origin-binding`. Versión prevista: 0.8.0 (cambia el comportamiento de la sesión; no cambia
   el formato de datos).
