@@ -58,19 +58,19 @@
     "minimatch": "^11.0.1"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21",
     "@eslint/js": "^10.0.1",
     "@types/bun": "^1.4.5",
-    "concurrently": "^10.0.7",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
-    "prettier": "^3.10.1",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.74.0"
   }
