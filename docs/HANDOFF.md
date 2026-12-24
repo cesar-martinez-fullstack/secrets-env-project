@@ -104,8 +104,6 @@ Flujo en [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
 - Los hooks de Husky necesitan Bun. En WSL usar **el Bun de Linux**: `export PATH="$HOME/.bun/bin:$PATH"` al
   principio del script. Ejecutar el Bun de Windows desde WSL puede fallar con `Exec format error`.
 - El `gh` de WSL es antiguo: para crear PR y consultar CI usar `gh api` (REST), con el cuerpo en un JSON.
-- `bun run lint:check` recorre `docs/local/`, que Git ignora, y falla si hay scripts `.ts` o `.js` allí: comprobar con
-  `bunx eslint . --ignore-pattern "docs/local/**"`. El CI no lo ve.
 - El hook `guard-dangerous-commands` bloquea `rm -rf`, borrar volúmenes, forzar un push y comandos que nombren
   `secrets.db`. Salta también si en un mismo comando van la opción `-f` de otro programa (`rm`, `gh api`) y una subida con Git: ejecutarlos por separado.
   **No se esquivan los hooks**; si algo legítimo está vetado, lo ejecuta la persona.
