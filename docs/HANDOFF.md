@@ -1,6 +1,6 @@
 # Traspaso: estado actual
 
-Última actualización: 2026-12-03. Es una foto: **comprueba Git y GitHub antes de actuar** y corrige este archivo
+Última actualización: 2026-12-24. Es una foto: **comprueba Git y GitHub antes de actuar** y corrige este archivo
 cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md](AGENTS.md).
 
 ## Estado
@@ -24,6 +24,10 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
    planifica `secrets_planning`.
 3. Icono propio dentro del `.exe` (hoy solo el acceso directo lo tiene) y adaptar los scripts de `test/loadtest-suite`
    a la cabecera de sesión.
+4. **Dependabot.** El PR #106 (grupo de herramientas de desarrollo, 14 actualizaciones) solo falla la comprobación de
+   commits: su título mide 74 caracteres y el límite es 72. El grupo ya se llama `tooling` en `develop`, pero
+   Dependabot lee su configuración de `main`: tras la próxima versión lo recreará con un título válido. El #103
+   (Hono 5) sigue abierto a propósito: su migración tendrá plan propio.
 
 ## Pendientes sin planificar
 
@@ -104,6 +108,10 @@ Flujo en [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
 - Los hooks de Husky necesitan Bun. En WSL usar **el Bun de Linux**: `export PATH="$HOME/.bun/bin:$PATH"` al
   principio del script. Ejecutar el Bun de Windows desde WSL puede fallar con `Exec format error`.
 - El `gh` de WSL es antiguo: para crear PR y consultar CI usar `gh api` (REST), con el cuerpo en un JSON.
+- Dependabot lee `.github/dependabot.yml` de `main` (la rama por defecto): un cambio hecho en `develop` solo vale tras
+  la siguiente versión. Rebasa solo cuando hay conflicto; `@dependabot rebase` puede quedar sin respuesta. Para repetir
+  el CI de un PR sin conflicto sobre el `develop` actual: `PUT /repos/<repo>/pulls/<n>/update-branch` con
+  `expected_head_sha` (mezcla `develop` en su rama).
 - El hook `guard-dangerous-commands` bloquea `rm -rf`, borrar volúmenes, forzar un push y comandos que nombren
   `secrets.db`. Salta también si en un mismo comando van la opción `-f` de otro programa (`rm`, `gh api`) y una subida con Git: ejecutarlos por separado.
   **No se esquivan los hooks**; si algo legítimo está vetado, lo ejecuta la persona.
