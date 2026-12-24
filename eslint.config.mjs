@@ -16,6 +16,7 @@ export default tseslint.config(
       'lint-staged.config.js',
       'lint-staged.config.mjs', // JS plano de tooling: lo formatea prettier
       '.claude/**', // hooks de Claude: scripts Node CommonJS autocontenidos
+      'docs/local/**', // notas y scripts locales que Git ignora
     ],
   },
   eslint.configs.recommended,

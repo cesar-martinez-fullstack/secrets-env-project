@@ -12,7 +12,9 @@ updates:
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
     groups:
-      dev-tooling:
+      # Nombre corto: el título del PR («bump the <grupo> group across 1 directory with N updates»)
+      # es el mensaje del commit y commitlint lo limita a 72 caracteres.
+      tooling:
         dependency-type: development
         update-types: [minor, patch]
 
