@@ -9,6 +9,7 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 | ---------------- | ------------------------------------------------------------------------------------------------------ |
 | Última versión   | **0.8.0** publicada (paquetes, `SHA256SUMS.txt` e imagen en GHCR)                                      |
 | Verificación     | Paquete de Windows publicado: sin consola, y actualización de datos de prueba desde la 0.7.0, correcta |
+| App diaria       | **0.8.0** desde el 2026-12-24 (`Escritorio/SecretVault`, puerto 3410, bóveda real con datos)           |
 | `develop`        | Al día con `main`                                                                                      |
 | Esquema de datos | Versión 8. Sin cambios de esquema ni de formato cifrado desde la 0.5.0                                 |
 | Pruebas          | 937 pasan, 130 de seguridad; lint sin errores y 26 avisos                                              |
@@ -16,15 +17,11 @@ cuando deje de ser cierto. Cómo se reparten el trabajo los agentes: [AGENTS.md]
 
 ## Lo siguiente, en orden
 
-1. **Actualizar la aplicación de uso diario** (`Escritorio/SecretVault`) a la 0.8.0, que es la que corrige la sesión
-   (ADR-0017). Solo se reemplaza `app/` con el paquete publicado; antes la persona confirma que descargó una copia de
-   seguridad guardada fuera de esa carpeta y que cerró la aplicación. No se lee ni se toca `datos/` ni `.env`.
-   Hasta entonces sigue la 0.7.0: perfil de navegador aparte, `http://127.0.0.1:3410` y «Apagar SecretVault» al terminar.
-2. **Correcciones pendientes de la auditoría local del 2026-11-30** (B-02, B-03, B-05 a B-10 e informativos): las
+1. **Correcciones pendientes de la auditoría local del 2026-11-30** (B-02, B-03, B-05 a B-10 e informativos): las
    planifica `secrets_planning`.
-3. Icono propio dentro del `.exe` (hoy solo el acceso directo lo tiene) y adaptar los scripts de `test/loadtest-suite`
+2. Icono propio dentro del `.exe` (hoy solo el acceso directo lo tiene) y adaptar los scripts de `test/loadtest-suite`
    a la cabecera de sesión.
-4. **Dependabot.** El PR #106 (grupo de herramientas de desarrollo, 14 actualizaciones) solo falla la comprobación de
+3. **Dependabot.** El PR #106 (grupo de herramientas de desarrollo, 14 actualizaciones) solo falla la comprobación de
    commits: su título mide 74 caracteres y el límite es 72. El grupo ya se llama `tooling` en `develop`, pero
    Dependabot lee su configuración de `main`: tras la próxima versión lo recreará con un título válido. El #103
    (Hono 5) sigue abierto a propósito: su migración tendrá plan propio.
