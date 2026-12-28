@@ -9,7 +9,7 @@
 # ── Etapa 1: compilación ──────────────────────────────────────────────
 # Corre siempre en la arquitectura del equipo que construye (rápido, sin emulación) y
 # compila el binario para la arquitectura de destino con `--target` (amd64 o arm64).
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0 AS build
 ARG TARGETARCH
 WORKDIR /app
 # El contenedor no es un repo git: evita que `bun install` ejecute husky.
@@ -51,7 +51,7 @@ RUN arch="${TARGETARCH:-$(uname -m)}" && \
 RUN mkdir -p /out/data
 
 # ── Etapa 2: producción ───────────────────────────────────────────────
-FROM oven/bun:1.4.5-slim AS production
+FROM oven/bun:1.5.0-slim AS production
 
 WORKDIR /app
 
